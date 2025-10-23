@@ -1,0 +1,85 @@
+﻿{
+  "maxAutoApprovalDays": 5,
+  "employees": [
+    {
+      "employeeId": "E001",
+      "employeeName": "Alex Mokoena",
+      "primaryRole": "Operations Manager",
+      "department": "Operations",
+      "balances": [
+        { "leaveType": "Annual", "totalAllocated": 18, "used": 6, "pending": 2, "remaining": 10 },
+        { "leaveType": "Sick", "totalAllocated": 10, "used": 1, "pending": 0, "remaining": 9 },
+        { "leaveType": "Family", "totalAllocated": 5, "used": 0, "pending": 0, "remaining": 5 },
+        { "leaveType": "Unpaid", "totalAllocated": 0, "used": 0, "pending": 0, "remaining": 999 }
+      ],
+      "teamCalendar": [
+        {
+          "startDate": "2025-10-02",
+          "endDate": "2025-10-04",
+          "employeeName": "Jordan Mills",
+          "leaveType": "Annual"
+        },
+        {
+          "startDate": "2025-10-07",
+          "endDate": "2025-10-09",
+          "employeeName": "Priya Desai",
+          "leaveType": "Sick"
+        }
+      ],
+      "compliance": [
+        { "document": "ID Document", "importance": 1, "status": "Valid", "expiryDate": "2026-01-15" },
+        { "document": "Work Permit", "importance": 1, "status": "ExpiringSoon", "expiryDate": "2025-10-30" },
+        { "document": "Contract", "importance": 2, "status": "Valid", "expiryDate": "2025-12-31" },
+        { "document": "First Aid Certificate", "importance": 3, "status": "Missing", "expiryDate": null }
+      ]
+    },
+    {
+      "employeeId": "E002",
+      "employeeName": "Thabo Maseko",
+      "primaryRole": "Driver",
+      "department": "Logistics",
+      "balances": [
+        { "leaveType": "Annual", "totalAllocated": 20, "used": 4, "pending": 0, "remaining": 16 },
+        { "leaveType": "Sick", "totalAllocated": 8, "used": 0, "pending": 0, "remaining": 8 }
+      ],
+      "teamCalendar": [
+        {
+          "startDate": "2025-10-15",
+          "endDate": "2025-10-16",
+          "employeeName": "Jabu Khoza",
+          "leaveType": "Annual"
+        }
+      ],
+      "compliance": [
+        { "document": "ID Document", "importance": 1, "status": "Valid", "expiryDate": "2027-04-01" },
+        { "document": "Work Permit", "importance": 1, "status": "Valid", "expiryDate": "2026-08-20" },
+        { "document": "Contract", "importance": 2, "status": "Valid", "expiryDate": "2025-12-31" },
+        { "document": "Driver's Licence", "importance": 2, "status": "ExpiringSoon", "expiryDate": "2025-10-12" }
+      ]
+    },
+    {
+      "employeeId": "E003",
+      "employeeName": "Nomsa Khumalo",
+      "primaryRole": "Compliance Specialist",
+      "department": "Risk & Compliance",
+      "balances": [
+        { "leaveType": "Annual", "totalAllocated": 22, "used": 10, "pending": 1, "remaining": 11 },
+        { "leaveType": "Sick", "totalAllocated": 12, "used": 3, "pending": 0, "remaining": 9 }
+      ],
+      "teamCalendar": [
+        {
+          "startDate": "2025-10-18",
+          "endDate": "2025-10-21",
+          "employeeName": "Alex Mokoena",
+          "leaveType": "Annual"
+        }
+      ],
+      "compliance": [
+        { "document": "ID Document", "importance": 1, "status": "Valid", "expiryDate": "2026-06-05" },
+        { "document": "Work Permit", "importance": 1, "status": "Missing", "expiryDate": null },
+        { "document": "Contract", "importance": 2, "status": "ExpiringSoon", "expiryDate": "2025-11-05" },
+        { "document": "Vaccination Certificate", "importance": 3, "status": "Valid", "expiryDate": "2026-02-01" }
+      ]
+    }
+  ]
+}

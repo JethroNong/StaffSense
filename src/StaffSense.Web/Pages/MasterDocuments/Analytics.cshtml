@@ -1,0 +1,149 @@
+@page
+@model StaffSense.Web.Pages.MasterDocuments.AnalyticsModel
+@using StaffSense.Web.Models.MasterDocuments
+@{
+    ViewData["Title"] = "Document Analytics";
+    ViewData["DocumentWarehouseTab"] = "Analytics";
+    var analytics = Model.Analytics;
+}
+
+<partial name="_Navigation" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Analytics &amp; Expiry Tracking</h1>
+        <p class="text-muted mb-0">Monitor lifecycle velocity, review bottlenecks, and compliance posture for all master documents.</p>
+    </div>
+    <button class="btn btn-outline-primary" disabled><i class="bi bi-download me-1"></i>Export Metrics</button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Total Documents</div>
+                <div class="display-6 fw-semibold">@analytics.TotalDocuments</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Masters</div>
+                <div class="display-6 fw-semibold text-success">@analytics.ActiveMasters</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Pending Reviews</div>
+                <div class="display-6 fw-semibold text-warning">@analytics.PendingReviews</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Approvals</div>
+                <div class="display-6 fw-semibold text-danger">@analytics.PendingApprovals</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-light">
+                <h2 class="h6 mb-0">Lifecycle mix by type</h2>
+            </div>
+            <div class="card-body">
+                @if (!analytics.TypeBreakdown.Any())
+                {
+                    <p class="text-muted mb-0">No documents available.</p>
+                }
+                else
+                {
+                    foreach (var segment in analytics.TypeBreakdown)
+                    {
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>@segment.DocumentType</span>
+                            <span>@segment.Count (@segment.Percentage.ToString("0.0")%)</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 6px;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: @(Math.Min(100m, segment.Percentage))%" aria-valuenow="@segment.Percentage" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-light">
+                <h2 class="h6 mb-0">Workflow metrics</h2>
+            </div>
+            <div class="card-body">
+                @if (!analytics.WorkflowMetrics.Any())
+                {
+                    <p class="text-muted mb-0">No workflow activity recorded.</p>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var metric in analytics.WorkflowMetrics)
+                        {
+                            <div class="col-sm-6">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <div class="small text-muted">Stage</div>
+                                    <div class="fw-semibold">@metric.Stage</div>
+                                    <div class="display-6 fw-semibold text-primary">@metric.Count</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light">
+                <h2 class="h6 mb-0">Cycle time</h2>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Average time from upload to approval</div>
+                        <div class="display-6 fw-semibold">@analytics.AverageCycleTimeDays.ToString("0.0") days</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="text-muted small">Reference alerts</div>
+                        <div class="h4 fw-semibold text-danger">@analytics.ReferenceAlerts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light">
+                <h2 class="h6 mb-0">Key alerts</h2>
+            </div>
+            <div class="card-body">
+                <ul class="small mb-0">
+                    <li>@analytics.ExpiringWithinThirtyDays documents expiring within 30 days.</li>
+                    <li>@analytics.TrainingAssignmentsOutstanding outstanding training assignments.</li>
+                    <li>@analytics.Archived documents archived or obsolete.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

@@ -1,0 +1,45 @@
+@page
+@model StaffSense.Web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Admin Panel";
+    ViewData["AdminTab"] = "Overview";
+}
+
+<partial name="_Tabs" />
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h2 class="h6 mb-0">Select preset</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Preset">
+                    <div class="mb-3">
+                        <label class="form-label" for="presetSelect">Preset</label>
+                        <select id="presetSelect" name="presetId" class="form-select">
+                            @foreach (var preset in Model.Presets)
+                            {
+                                <option value="@preset.Id">@preset.Name — @preset.Description</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Load preset</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h2 class="h6 mb-0">Refresh current dataset</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Refresh">
+                    <button type="submit" class="btn btn-outline-secondary">Reload data</button>
+                </form>
+                <p class="small text-muted mt-3">Re-parse the current preset without restarting the application. Handy after editing JSON seeds under <code>Data/</code>.</p>
+            </div>
+        </div>
+    </div>
+</div>

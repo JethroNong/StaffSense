@@ -1,0 +1,34 @@
+﻿{
+  "maxAutoApprovalDays": 7,
+  "employees": [
+    {
+      "employeeId": "HA01",
+      "employeeName": "Automation Alice",
+      "primaryRole": "Operations Manager",
+      "department": "Operations",
+      "balances": [
+        { "leaveType": "Annual", "totalAllocated": 25, "used": 5, "pending": 0, "remaining": 20 },
+        { "leaveType": "Sick", "totalAllocated": 12, "used": 2, "pending": 0, "remaining": 10 }
+      ],
+      "teamCalendar": [],
+      "compliance": [
+        { "document": "ID Document", "importance": 1, "status": "Valid", "expiryDate": "2027-01-01" },
+        { "document": "Contract", "importance": 2, "status": "Valid", "expiryDate": "2026-12-31" }
+      ]
+    },
+    {
+      "employeeId": "HA02",
+      "employeeName": "Botshelo Dube",
+      "primaryRole": "Driver",
+      "department": "Logistics",
+      "balances": [
+        { "leaveType": "Annual", "totalAllocated": 22, "used": 3, "pending": 1, "remaining": 18 }
+      ],
+      "teamCalendar": [],
+      "compliance": [
+        { "document": "ID Document", "importance": 1, "status": "Valid", "expiryDate": "2028-05-14" },
+        { "document": "Driver's Licence", "importance": 2, "status": "Valid", "expiryDate": "2026-09-20" }
+      ]
+    }
+  ]
+}

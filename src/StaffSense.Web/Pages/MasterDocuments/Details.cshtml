@@ -1,0 +1,534 @@
+@page "{id}"
+@model StaffSense.Web.Pages.MasterDocuments.DetailsModel
+@using StaffSense.Web.Models.MasterDocuments
+@{
+    ViewData["DocumentWarehouseTab"] = "MasterDocuments";
+    var summary = Model.Document.Summary;
+    var versions = Model.Document.Versions.ToList();
+    var current = versions.FirstOrDefault();
+
+    string StatusBadge(MasterDocumentStatus status) => status switch
+    {
+        MasterDocumentStatus.Master => "text-bg-success",
+        MasterDocumentStatus.Approved => "text-bg-success",
+        MasterDocumentStatus.InReview => "text-bg-warning",
+        MasterDocumentStatus.Uploaded => "text-bg-info",
+        MasterDocumentStatus.Draft => "text-bg-info",
+        MasterDocumentStatus.Obsolete => "text-bg-secondary",
+        MasterDocumentStatus.Archived => "text-bg-dark",
+        _ => "text-bg-secondary"
+    };
+
+    string StageBadge(MasterDocumentWorkflowStage stage) => stage switch
+    {
+        MasterDocumentWorkflowStage.Quarantine => "text-bg-secondary",
+        MasterDocumentWorkflowStage.Uploaded => "text-bg-secondary",
+        MasterDocumentWorkflowStage.Draft => "text-bg-info",
+        MasterDocumentWorkflowStage.Review => "text-bg-warning",
+        MasterDocumentWorkflowStage.Approval => "text-bg-primary",
+        MasterDocumentWorkflowStage.Master => "text-bg-success",
+        MasterDocumentWorkflowStage.Archive => "text-bg-dark",
+        _ => "text-bg-secondary"
+    };
+
+    string TaskBadge(MasterDocumentTaskSeverity severity) => severity switch
+    {
+        MasterDocumentTaskSeverity.Critical => "text-bg-danger",
+        MasterDocumentTaskSeverity.High => "text-bg-warning",
+        MasterDocumentTaskSeverity.Medium => "text-bg-info",
+        _ => "text-bg-light"
+    };
+
+    string ConformanceBadge(MasterDocumentConformanceStatus status) => status switch
+    {
+        MasterDocumentConformanceStatus.Conforms => "text-bg-success",
+        MasterDocumentConformanceStatus.NeedsInfo => "text-bg-warning",
+        MasterDocumentConformanceStatus.FailedAnalysis => "text-bg-danger",
+        _ => "text-bg-secondary"
+    };
+}
+
+<partial name="_Navigation" />
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a asp-page="Index" class="btn btn-link ps-0"><i class="bi bi-arrow-left"></i> Back to dashboard</a>
+        <h1 class="h3 mb-1">@summary.Title</h1>
+        <p class="text-muted mb-0">Doc @summary.DocNumber - Key @summary.DocumentKey - @summary.Type</p>
+    </div>
+    <div class="text-end">
+        <span class="badge @StatusBadge(summary.Status) me-2">@summary.Status</span>
+        <span class="badge text-bg-light">Owner: @summary.Owner</span>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted">Lifecycle Snapshot</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-5">Current version</dt>
+                    <dd class="col-7">@summary.CurrentVersion</dd>
+                    <dt class="col-5">Effective date</dt>
+                    <dd class="col-7">@(summary.EffectiveDate?.ToString("dd MMM yyyy") ?? "Pending")</dd>
+                    <dt class="col-5">Next review</dt>
+                    <dd class="col-7">
+                        @if (summary.NextReviewDate is null)
+                        {
+                            <span class="text-muted">Not scheduled</span>
+                        }
+                        else if (summary.NextReviewDate <= DateOnly.FromDateTime(DateTime.UtcNow))
+                        {
+                            <span class="text-danger fw-semibold">@summary.NextReviewDate</span>
+                        }
+                        else
+                        {
+                            <span>@summary.NextReviewDate</span>
+                        }
+                    </dd>
+                    <dt class="col-5">Outstanding QC</dt>
+                    <dd class="col-7">@summary.OutstandingChecklistItems</dd>
+                    <dt class="col-5">Open tasks</dt>
+                    <dd class="col-7">@summary.PendingTasks</dd>
+                    <dt class="col-5">References</dt>
+                    <dd class="col-7">
+                        @summary.ExternalReferenceCount
+                        @if (summary.ExternalReferenceAlerts > 0)
+                        {
+                            <span class="badge text-bg-danger ms-1">@summary.ExternalReferenceAlerts</span>
+                        }
+                    </dd>
+                    <dt class="col-5">Training</dt>
+                    <dd class="col-7">@(summary.TrainingRequired ? "Required" : "Optional")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted">Conformance & Checklist</h2>
+                @if (current is null)
+                {
+                    <p class="text-muted mb-0">No versions captured yet.</p>
+                }
+                else
+                {
+                    var total = current.ChecklistItems.Count;
+                    var completed = current.ChecklistItems.Count(i => i.IsCompleted);
+                    var completion = total == 0 ? 100 : (int)Math.Round((double)completed / total * 100);
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="small text-muted mb-1">Checklist completion</div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar" role="progressbar" style="width: @completion%" aria-valuenow="@completion" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="text-muted small mt-1">@completed of @total items complete</div>
+                            <ul class="list-group list-group-flush small mt-3">
+                                @foreach (var item in current.ChecklistItems.OrderBy(i => i.Sequence))
+                                {
+                                    var icon = item.IsCompleted ? "bi-check-circle-fill text-success" : (item.IsMandatory ? "bi-exclamation-circle-fill text-warning" : "bi-circle text-muted");
+                                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <i class="bi @icon me-2"></i>
+                                            <strong>@item.ChecklistName:</strong> @item.Item
+                                            @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                            {
+                                                <div class="text-muted">@item.Notes</div>
+                                            }
+                                        </div>
+                                        <span class="badge text-bg-light">@item.Severity</span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            @{
+    ViewData["DocumentWarehouseTab"] = "MasterDocuments"; var conform = current.Conformance; }
+                            <div class="small text-muted mb-1">Automated conformance</div>
+                            <div class="d-flex align-items-baseline gap-2">
+                                <div class="display-6 fw-semibold">@conform.Score.ToString("0")</div>
+                                <div>
+                                    <span class="badge @ConformanceBadge(conform.Status)">@conform.Status</span>
+                                    <div class="text-muted small">Standard @conform.RegulatoryStandard</div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <h3 class="h6">Findings</h3>
+                                <ul class="small text-muted ps-3">
+                                    @foreach (var gap in conform.StructuralFindings.Concat(conform.FormattingFindings).Concat(conform.RegulatoryFindings))
+                                    {
+                                        <li>@gap</li>
+                                    }
+                                    @if (!conform.StructuralFindings.Any() && !conform.FormattingFindings.Any() && !conform.RegulatoryFindings.Any())
+                                    {
+                                        <li>All checks passed.</li>
+                                    }
+                                </ul>
+                                <h3 class="h6">Suggested fixes</h3>
+                                <ul class="small text-muted ps-3">
+                                    @foreach (var fix in conform.SuggestedFixes)
+                                    {
+                                        <li>@fix</li>
+                                    }
+                                    @if (!conform.SuggestedFixes.Any())
+                                    {
+                                        <li>No outstanding actions.</li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 text-uppercase text-muted mb-0">Version Timeline</h2>
+            <span class="badge text-bg-light">@versions.Count version(s)</span>
+        </div>
+        @if (!versions.Any())
+        {
+            <p class="text-muted mb-0">No versions recorded.</p>
+        }
+        else
+        {
+            <div class="accordion" id="versionAccordion">
+                @for (int i = 0; i < versions.Count; i++)
+                {
+                    var version = versions[i];
+                    var headingId = $"versionHeading{i}";
+                    var collapseId = $"versionCollapse{i}";
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="@headingId">
+                            <button class="accordion-button @(i == 0 ? string.Empty : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="@collapseId">
+                                <div class="d-flex flex-column flex-lg-row w-100 gap-3">
+                                    <span class="fw-semibold">@version.VersionLabel</span>
+                                    <span class="badge @StageBadge(version.Stage)">@version.Stage</span>
+                                    <span class="badge @StatusBadge(version.Status)">@version.Status</span>
+                                    <span class="text-muted small">Uploaded @version.UploadedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm") by @version.UploadedBy</span>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="@collapseId" class="accordion-collapse collapse @(i == 0 ? "show" : string.Empty)" aria-labelledby="@headingId" data-bs-parent="#versionAccordion">
+                            <div class="accordion-body">
+                                <div class="row g-4">
+                                    <div class="col-lg-4">
+                                        <h3 class="h6 text-uppercase text-muted">Metadata</h3>
+                                        <dl class="row small mb-0">
+                                            <dt class="col-5">Effective</dt>
+                                            <dd class="col-7">@(version.EffectiveDate?.ToString("dd MMM yyyy") ?? "Pending")</dd>
+                                            <dt class="col-5">Next review</dt>
+                                            <dd class="col-7">@(version.NextReviewDate?.ToString("dd MMM yyyy") ?? "Pending")</dd>
+                                            <dt class="col-5">Change summary</dt>
+                                            <dd class="col-7">@(version.ChangeSummary ?? "-" )</dd>
+                                            <dt class="col-5">Controlled copy</dt>
+                                            <dd class="col-7">@(version.ControlledCopyGenerated ? $"Generated {version.ControlledCopyGeneratedAtUtc?.ToLocalTime():g}" : "Not generated")</dd>
+                                            <dt class="col-5">Diff highlights</dt>
+                                            <dd class="col-7">
+                                                <ul class="list-unstyled mb-0">
+                                                    @foreach (var diff in version.DiffHighlights)
+                                                    {
+                                                        <li>• @diff</li>
+                                                    }
+                                                    @if (!version.DiffHighlights.Any())
+                                                    {
+                                                        <li class="text-muted">No tracked differences.</li>
+                                                    }
+                                                </ul>
+                                            </dd>
+                                        </dl>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <h3 class="h6 text-uppercase text-muted">Tasks & Approvals</h3>
+                                        <div class="mb-3">
+                                            <div class="small text-muted">Tasks</div>
+                                            <ul class="list-group list-group-flush small">
+                                                @foreach (var task in version.Tasks)
+                                                {
+                                                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                                                        <div>
+                                                            <div>@task.Description</div>
+                                                            <div class="text-muted">Role: @task.AssignedRole</div>
+                                                        </div>
+                                                        <span class="badge @TaskBadge(task.Severity)">@task.Status</span>
+                                                    </li>
+                                                }
+                                                @if (!version.Tasks.Any())
+                                                {
+                                                    <li class="list-group-item text-muted">No open tasks.</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <div class="small text-muted">Approvals</div>
+                                            <ul class="list-group list-group-flush small">
+                                                @foreach (var approval in version.Approvals)
+                                                {
+                                                    <li class="list-group-item">
+                                                        <div class="d-flex justify-content-between">
+                                                            <div>
+                                                                <strong>@approval.Role</strong><br />
+                                                                @approval.UserName
+                                                            </div>
+                                                            <div class="text-end text-muted">
+                                                                @approval.SignedAtUtc.ToLocalTime().ToString("dd MMM yyyy")<br />
+                                                                <span class="small">Envelope @approval.SignatureEnvelopeId</span>
+                                                            </div>
+                                                        </div>
+                                                        @if (!string.IsNullOrWhiteSpace(approval.Notes))
+                                                        {
+                                                            <div class="mt-1 text-muted small">@approval.Notes</div>
+                                                        }
+                                                    </li>
+                                                }
+                                                @if (!version.Approvals.Any())
+                                                {
+                                                    <li class="list-group-item text-muted">Awaiting approvals.</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <h3 class="h6 text-uppercase text-muted">Files & Links</h3>
+                                        <div class="mb-3">
+                                            <div class="small text-muted">Primary files</div>
+                                            <ul class="list-group list-group-flush small">
+                                                @foreach (var file in version.Files)
+                                                {
+                                                    <li class="list-group-item">
+                                                        <div class="fw-semibold">@file.MimeType</div>
+                                                        <div class="text-muted">Size @FormatSize(file.FileSizeBytes) — @file.StorageProvider</div>
+                                                        <div class="text-muted">Checksum @file.Checksum</div>
+                                                    </li>
+                                                }
+                                                @if (!version.Files.Any())
+                                                {
+                                                    <li class="list-group-item text-muted">No stored files.</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <div class="small text-muted">Relevance</div>
+                                            <ul class="list-group list-group-flush small">
+                                                @foreach (var link in version.RelevanceLinks)
+                                                {
+                                                    <li class="list-group-item d-flex justify-content-between">
+                                                        <div>
+                                                            <strong>@link.LinkType</strong><br />
+                                                            @link.TargetDisplay
+                                                        </div>
+                                                        <span class="text-muted">Links @link.BacklinkCount</span>
+                                                    </li>
+                                                }
+                                                @if (!version.RelevanceLinks.Any())
+                                                {
+                                                    <li class="list-group-item text-muted">No relevance links mapped.</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted">External References</h2>
+                @if (!Model.Document.References.Any())
+                {
+                    <p class="text-muted mb-0">No external references captured.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var reference in Model.Document.References)
+                        {
+                            var badge = reference.VerificationStatus switch
+                            {
+                                ReferenceVerificationStatus.Verified => "text-bg-success",
+                                ReferenceVerificationStatus.Expired => "text-bg-danger",
+                                ReferenceVerificationStatus.Invalid => "text-bg-danger",
+                                _ => "text-bg-warning"
+                            };
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>@reference.SourceName</strong>
+                                        <div class="text-muted">@reference.ReferenceType</div>
+                                        @if (!string.IsNullOrWhiteSpace(reference.ReferenceUri))
+                                        {
+                                            <a href="@reference.ReferenceUri" target="_blank" rel="noopener" class="small">Open reference</a>
+                                        }
+                                    </div>
+                                    <span class="badge @badge">@reference.VerificationStatus</span>
+                                </div>
+                                <div class="text-muted small mt-1">Valid through @reference.ValidThrough?.ToString("dd MMM yyyy") · Verified by @reference.LastVerifiedBy</div>
+                                @if (!string.IsNullOrWhiteSpace(reference.Notes))
+                                {
+                                    <div class="text-muted small mt-1">@reference.Notes</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted">Relevance Mapping</h2>
+                @if (!Model.Document.Relevance.Any())
+                {
+                    <p class="text-muted mb-0">No relevance links have been recorded.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var link in Model.Document.Relevance)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>@link.LinkType</strong>
+                                    <div class="text-muted">@link.TargetDisplay</div>
+                                    <div class="text-muted small">Scope: @link.AccessScope</div>
+                                </div>
+                                <span class="badge text-bg-light">Backlinks @link.BacklinkCount</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted">Training & Distribution</h2>
+                <div class="mb-3">
+                    <div class="small text-muted">Training assignments</div>
+                    @if (!Model.Document.TrainingAssignments.Any())
+                    {
+                        <p class="text-muted small mb-0">No training assignments generated.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush small">
+                            @foreach (var training in Model.Document.TrainingAssignments)
+                            {
+                                <li class="list-group-item">
+                                    <div class="fw-semibold">@training.CurriculumId</div>
+                                    <div class="text-muted">Dept @training.AssignedDepartment · Role @training.AssignedRole</div>
+                                    <div class="text-muted">Due @training.DueDateUtc?.ToLocalTime().ToString("dd MMM yyyy")</div>
+                                    @if (training.CompletedAtUtc is not null)
+                                    {
+                                        <div class="text-muted">Completed @training.CompletedAtUtc?.ToLocalTime().ToString("dd MMM yyyy") by @training.CompletedBy</div>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+                <div>
+                    <div class="small text-muted">Distribution history</div>
+                    @if (!Model.Document.Distributions.Any())
+                    {
+                        <p class="text-muted small mb-0">No controlled copies distributed.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush small">
+                            @foreach (var distribution in Model.Document.Distributions)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>@distribution.RecipientType</strong>
+                                        <div class="text-muted">@distribution.RecipientReference</div>
+                                        <div class="text-muted small">Token @distribution.WatermarkToken</div>
+                                    </div>
+                                    <span class="text-muted">@distribution.DistributedAtUtc.ToLocalTime().ToString("dd MMM yyyy")</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-5">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted">Immutable Audit Trail</h2>
+        @if (!Model.Document.AuditTrail.Any())
+        {
+            <p class="text-muted mb-0">No audit entries captured for this document.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Timestamp</th>
+                            <th scope="col">Action</th>
+                            <th scope="col">Actor</th>
+                            <th scope="col">Channel</th>
+                            <th scope="col">Metadata</th>
+                            <th scope="col">Hash</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var audit in Model.Document.AuditTrail)
+                        {
+                            <tr>
+                                <td>@audit.TimestampUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                                <td>@audit.Action</td>
+                                <td>@audit.Actor</td>
+                                <td>@audit.Channel</td>
+                                <td class="text-wrap">@audit.MetadataJson</td>
+                                <td class="small text-muted">
+                                    <div>Entry: @audit.EntryHash</div>
+                                    @if (!string.IsNullOrWhiteSpace(audit.PreviousHash))
+                                    {
+                                        <div>Prev: @audit.PreviousHash</div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    private static string FormatSize(long bytes)
+    {
+        if (bytes >= 1024 * 1024)
+        {
+            return $"{bytes / (1024d * 1024d):0.##} MB";
+        }
+
+        if (bytes >= 1024)
+        {
+            return $"{bytes / 1024d:0.##} KB";
+        }
+
+        return $"{bytes} B";
+    }
+}

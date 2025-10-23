@@ -1,0 +1,81 @@
+@page
+@model StaffSense.Web.Pages.Admin.FieldConfigModel
+@{
+    ViewData["Title"] = "Admin Panel - Field Config";
+    ViewData["AdminTab"] = "Field Config";
+}
+
+<partial name="_Tabs" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Field Approval Settings</h1>
+        <p class="text-muted mb-0">Govern which metadata fields are mandatory, approval-gated, or option-driven for the master document lifecycle.</p>
+    </div>
+    <button class="btn btn-outline-secondary" disabled>Export schema</button>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Field</th>
+                    <th>Module</th>
+                    <th>Type</th>
+                    <th>Requirements</th>
+                    <th>Options</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Fields.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">No field configuration data available.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var field in Model.Fields)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@field.Label</div>
+                                <div class="text-muted small">Key: @field.FieldKey</div>
+                                <div class="text-muted small">@field.Description</div>
+                            </td>
+                            <td>@field.Module</td>
+                            <td>@field.DataType</td>
+                            <td>
+                                <div class="d-flex flex-column gap-1 small">
+                                    <span class="badge @(field.IsRequired ? "text-bg-danger" : "text-bg-secondary")">Required: @field.IsRequired</span>
+                                    <span class="badge @(field.RequiresApproval ? "text-bg-warning text-dark" : "text-bg-secondary")">Approval: @field.RequiresApproval</span>
+                                </div>
+                            </td>
+                            <td>
+                                @if (!field.Options.Any())
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                                else
+                                {
+                                    <ul class="small mb-0">
+                                        @foreach (var option in field.Options)
+                                        {
+                                            <li>@option.Label (@option.Value)</li>
+                                        }
+                                    </ul>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary" disabled>Configure</button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

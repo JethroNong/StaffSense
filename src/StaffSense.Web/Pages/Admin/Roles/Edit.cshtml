@@ -1,0 +1,116 @@
+﻿@page "{id:int}"
+@model StaffSense.Web.Pages.Admin.Roles.EditModel
+@{
+    ViewData["Title"] = "Edit Role";
+    ViewData["AdminTab"] = "Roles";
+}
+
+<partial name="~/Pages/Admin/_Tabs.cshtml" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Edit Role</h1>
+        <p class="text-muted mb-0">Update role details and compliance coverage.</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-page="/Admin/Roles"><i class="bi bi-arrow-left me-1"></i>Back to roles</a>
+</div>
+
+<form method="post" class="needs-validation" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Input.RoleId" class="form-label"></label>
+            <input asp-for="Input.RoleId" class="form-control" />
+            <span asp-validation-for="Input.RoleId" class="text-danger"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Input.Name" class="form-label"></label>
+            <input asp-for="Input.Name" class="form-control" />
+            <span asp-validation-for="Input.Name" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-4">
+            <label asp-for="Input.Department" class="form-label"></label>
+            <input asp-for="Input.Department" class="form-control" />
+            <span asp-validation-for="Input.Department" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Input.RiskTier" class="form-label"></label>
+            <input asp-for="Input.RiskTier" class="form-control" placeholder="e.g. Low / Medium / High" />
+            <span asp-validation-for="Input.RiskTier" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Description" class="form-label"></label>
+            <textarea asp-for="Input.Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Input.Description" class="text-danger"></span>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 mb-0">Compliance requirements</h2>
+        <button class="btn btn-sm btn-outline-secondary" type="submit" asp-page-handler="AddRequirement" asp-route-id="@Model.RoleId"><i class="bi bi-plus-circle me-1"></i>Add requirement</button>
+    </div>
+
+    <div id="requirements-container">
+        @for (var i = 0; i < Model.Input.Requirements.Count; i++)
+        {
+            <div class="border rounded-3 p-3 mb-3 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-light text-dark border">Requirement @(i + 1)</span>
+                    @if (Model.Input.Requirements.Count > 1)
+                    {
+                        <button type="submit"
+                                class="btn btn-sm btn-link text-danger px-0"
+                                asp-page-handler="RemoveRequirement"
+                                asp-route-id="@Model.RoleId"
+                                asp-route-index="@i">
+                            <i class="bi bi-trash me-1"></i>Remove
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Maintain at least one core requirement</span>
+                    }
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label asp-for="Input.Requirements[i].Document" class="form-label"></label>
+                        <input asp-for="Input.Requirements[i].Document" class="form-control" />
+                        <span asp-validation-for="Input.Requirements[i].Document" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Input.Requirements[i].Category" class="form-label"></label>
+                        <input asp-for="Input.Requirements[i].Category" class="form-control" placeholder="Optional" />
+                        <span asp-validation-for="Input.Requirements[i].Category" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-2">
+                        <label asp-for="Input.Requirements[i].Importance" class="form-label"></label>
+                        <input asp-for="Input.Requirements[i].Importance" class="form-control" type="number" min="1" max="5" />
+                        <span asp-validation-for="Input.Requirements[i].Importance" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Input.Requirements[i].Notes" class="form-label"></label>
+                        <input asp-for="Input.Requirements[i].Notes" class="form-control" placeholder="Optional" />
+                        <span asp-validation-for="Input.Requirements[i].Notes" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="form-text mt-2">Importance ranks 1 (critical) to 5 (advisory) for downstream compliance rules.</div>
+            </div>
+        }
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+        <a class="btn btn-outline-secondary" asp-page="/Admin/Roles">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save changes</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

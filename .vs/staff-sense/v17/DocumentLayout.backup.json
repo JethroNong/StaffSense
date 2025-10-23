@@ -1,0 +1,216 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Projects 2\\staff-sense\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\pages\\admin\\documenttemplates.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\pages\\admin\\documenttemplates.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\services\\compliancenotificationdispatcher.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\services\\compliancenotificationdispatcher.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\services\\employeedirectoryservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\services\\employeedirectoryservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\data\\entities\\employeeentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\data\\entities\\employeeentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\pages\\login\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\pages\\login\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\services\\compliancesummaryservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\services\\compliancesummaryservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\pages\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\pages\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|c:\\projects 2\\staff-sense\\src\\staffsense.web\\pages\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{86633A9B-DFF3-4E7F-BF5A-979F7A0DBE9E}|src\\StaffSense.Web\\StaffSense.Web.csproj|solutionrelative:src\\staffsense.web\\pages\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "DocumentTemplates.cshtml",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Pages\\Admin\\DocumentTemplates.cshtml",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\Pages\\Admin\\DocumentTemplates.cshtml",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Pages\\Admin\\DocumentTemplates.cshtml",
+              "RelativeToolTip": "src\\StaffSense.Web\\Pages\\Admin\\DocumentTemplates.cshtml",
+              "ViewState": "AgIAABIAAAAAAAAAAAAAABcAAABHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-23T11:16:31.11Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ComplianceNotificationDispatcher.cs",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Services\\ComplianceNotificationDispatcher.cs",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\Services\\ComplianceNotificationDispatcher.cs",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Services\\ComplianceNotificationDispatcher.cs",
+              "RelativeToolTip": "src\\StaffSense.Web\\Services\\ComplianceNotificationDispatcher.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAcwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-23T11:16:10.897Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "EmployeeDirectoryService.cs",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Services\\EmployeeDirectoryService.cs",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\Services\\EmployeeDirectoryService.cs",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Services\\EmployeeDirectoryService.cs",
+              "RelativeToolTip": "src\\StaffSense.Web\\Services\\EmployeeDirectoryService.cs",
+              "ViewState": "AgIAAMoAAAAAAAAAAAAiwNIAAABMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-29T17:46:57.646Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Microsoft.Common.CurrentVersion.targets",
+              "DocumentMoniker": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "RelativeDocumentMoniker": "..\\..\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "ToolTip": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "RelativeToolTip": "..\\..\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "ViewState": "AgIAAPoSAAAAAAAAAAAnwAQTAAAkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
+              "WhenOpened": "2025-09-29T17:40:55.402Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "EmployeeEntity.cs",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Data\\Entities\\EmployeeEntity.cs",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\Data\\Entities\\EmployeeEntity.cs",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Data\\Entities\\EmployeeEntity.cs",
+              "RelativeToolTip": "src\\StaffSense.Web\\Data\\Entities\\EmployeeEntity.cs",
+              "ViewState": "AgIAADQAAAAAAAAAAAA1wCkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-29T13:14:28.058Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "ComplianceSummaryService.cs",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Services\\ComplianceSummaryService.cs",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\Services\\ComplianceSummaryService.cs",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Services\\ComplianceSummaryService.cs",
+              "RelativeToolTip": "src\\StaffSense.Web\\Services\\ComplianceSummaryService.cs",
+              "ViewState": "AgIAAC0AAAAAAAAAAAAmwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-28T18:17:52.506Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Program.cs",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\Program.cs",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Program.cs",
+              "RelativeToolTip": "src\\StaffSense.Web\\Program.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAABEAAABSAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-28T14:47:31.742Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Pages\\Login\\Index.cshtml",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\Pages\\Login\\Index.cshtml",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Pages\\Login\\Index.cshtml",
+              "RelativeToolTip": "src\\StaffSense.Web\\Pages\\Login\\Index.cshtml",
+              "ViewState": "AgIAAB4AAAAAAAAAAAAAAC0AAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-09-28T18:24:07.229Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Pages\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\Pages\\Shared\\_Layout.cshtml",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Pages\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "src\\StaffSense.Web\\Pages\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-09-28T18:16:05.961Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\appsettings.json",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\appsettings.json",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\appsettings.json",
+              "RelativeToolTip": "src\\StaffSense.Web\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-09-28T18:15:13.36Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Pages\\Index.cshtml",
+              "RelativeDocumentMoniker": "src\\StaffSense.Web\\Pages\\Index.cshtml",
+              "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Pages\\Index.cshtml",
+              "RelativeToolTip": "src\\StaffSense.Web\\Pages\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-09-28T14:31:31.991Z"
+            }
+          ]
+        },
+        {
+          "DockedHeight": 200,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:3:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+@page
+@model StaffSense.Web.Pages.Employees.IndexModel
+@using StaffSense.Web.Models
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<div class="container py-5">
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.StatusMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-5 fw-semibold mb-0">Employee Directory</h1>
+            <p class="text-muted mb-0">Data loads from the SQL-backed demo tenant. Use Admin presets to reseed sample employees.</p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-lg-0">
+            <a class="btn btn-primary" asp-page="Create">Add employee</a>
+            <form class="d-flex" method="get">
+                <input name="q" value="@Model.Query" class="form-control me-2" type="search" placeholder="Search by name, ID, or email" aria-label="Search">
+                <button class="btn btn-outline-primary" type="submit">Search</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Employee</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Contact</th>
+                            <th scope="col">Compliance</th>
+                            <th scope="col">Annual leave</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var employee in Model.Employees)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@employee.EmployeeName</div>
+                                    <small class="text-muted">@employee.EmployeeId</small>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@Model.GetJobTitle(employee)</div>
+                                    <small class="text-muted">@Model.GetPrimaryRole(employee)</small>
+                                </td>
+                                <td>
+                                    <div>@employee.Email</div>
+                                    <small class="text-muted">@employee.PhoneNumber</small>
+                                </td>
+                                <td>
+                                    @switch (Model.GetComplianceStatus(employee))
+                                    {
+                                        case ComplianceStatus.Valid:
+                                            <span class="badge text-bg-success">Compliant</span>
+                                            break;
+                                        case ComplianceStatus.ExpiringSoon:
+                                            <span class="badge text-bg-warning">Expiring soon</span>
+                                            break;
+                                        default:
+                                            <span class="badge text-bg-danger">Attention</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@Model.GetAnnualBalance(employee)</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary" asp-page="Details" asp-route-id="@employee.EmployeeId">View</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+﻿@page
+@model StaffSense.Web.Pages.Login.IndexModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-xl-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h4 mb-0">Welcome back</h1>
+                        <p class="small mb-0">Sign in to access StaffSense.</p>
+                    </div>
+                    @if (Model.CurrentUser is not null)
+                    {
+                        <span class="badge bg-light text-dark">@Model.CurrentUser.DisplayName (@Model.CurrentUser.Role)</span>
+                    }
+                </div>
+                <div class="card-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <form method="post" class="needs-validation" novalidate>
+                        <input type="hidden" asp-for="ReturnUrl" />
+                        <div class="mb-3">
+                            <label asp-for="Input.Email" class="form-label"></label>
+                            <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label asp-for="Input.Password" class="form-label"></label>
+                                <small class="text-muted">Password must be at least 6 characters.</small>
+                            </div>
+                            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-page="/Login/Register" class="btn btn-link px-0">Create an account</a>
+                            <button type="submit" class="btn btn-primary">Sign in</button>
+                        </div>
+                    </form>
+
+                    @if (Model.CurrentUser is not null)
+                    {
+                        <hr class="my-4" />
+                        <form method="post" asp-page-handler="Logout" class="d-inline">
+                            <button type="submit" class="btn btn-outline-danger">Sign out</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

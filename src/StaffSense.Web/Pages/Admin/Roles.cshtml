@@ -1,0 +1,70 @@
+@page
+@model StaffSense.Web.Pages.Admin.RolesModel
+@{
+    ViewData["Title"] = "Admin Panel - Roles";
+    ViewData["AdminTab"] = "Roles";
+}
+
+<partial name="_Tabs" />
+
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <div class="alert alert-success">@Model.StatusMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Role Management</h1>
+        <p class="text-muted mb-0">Map organisational personas to compliance requirements, automation capabilities, and approval rights.</p>
+    </div>
+    <a class="btn btn-primary" asp-page="/Admin/Roles/Create"><i class="bi bi-plus me-1"></i>Add Role</a>
+</div>
+
+@if (!Model.Roles.Any())
+{
+    <div class="alert alert-info">No job roles are currently defined. Seed data loads automatically on application start.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var role in Model.Roles)
+        {
+            <div class="col-lg-4 col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex flex-wrap gap-2 mb-2 small text-uppercase text-muted">
+                            <span class="badge text-bg-info">@role.Department</span>
+                            <span class="badge text-bg-warning text-dark">Risk: @role.RiskTier</span>
+                            <span class="badge text-bg-secondary">Assigned: @role.AssignedEmployees</span>
+                        </div>
+                        <h2 class="h5 mb-1">@role.RoleName</h2>
+                        <p class="text-muted mb-1"><strong>Identifier:</strong> @role.RoleKey</p>
+                        <p class="text-muted mb-3">@(!string.IsNullOrWhiteSpace(role.Description) ? role.Description : "No description captured yet.")</p>
+                        <div class="mt-auto">
+                            <strong class="small text-muted">Required controls</strong>
+                            <ul class="small mt-2 mb-3">
+                                @foreach (var requirement in role.ComplianceRequirements)
+                                {
+                                    <li>@requirement</li>
+                                }
+                            </ul>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary" asp-page="/Admin/Roles/Edit" asp-route-id="@role.Id">Edit</a>
+                                <form method="post" asp-page-handler="Delete" class="d-inline">
+                                    <input type="hidden" name="roleId" value="@role.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete role @role.RoleName? This action cannot be undone.');">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+

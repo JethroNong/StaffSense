@@ -1,0 +1,76 @@
+@page
+@model StaffSense.Web.Pages.MasterDocuments.RulesModel
+@using StaffSense.Web.Models.MasterDocuments
+@{
+    ViewData["Title"] = "Document Automation Rules";
+    ViewData["DocumentWarehouseTab"] = "Rules";
+}
+
+<partial name="_Navigation" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Automated Workflow Rules</h1>
+        <p class="text-muted mb-0">Conditions that orchestrate promotion gates, training triggers, notifications, and archival.
+        </p>
+    </div>
+    <button class="btn btn-outline-primary" disabled><i class="bi bi-gear-wide-connected me-1"></i>Manage rule engine</button>
+</div>
+
+@if (!Model.Rules.Any())
+{
+    <div class="alert alert-info">No automation rules have been configured.</div>
+}
+else
+{
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Rule</th>
+                        <th>Trigger</th>
+                        <th>Scope</th>
+                        <th>Severity</th>
+                        <th class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rule in Model.Rules)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@rule.Name</div>
+                                <div class="text-muted small">@rule.Description</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@rule.Trigger</div>
+                                <div class="text-muted small">Type: @rule.RuleType</div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var target in rule.AppliesTo.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                    {
+                                        <span class="badge text-bg-secondary">@target</span>
+                                    }
+                                </div>
+                            </td>
+                            <td><span class="badge text-bg-warning text-dark">@rule.Severity</span></td>
+                            <td class="text-end">
+                                <div class="d-flex flex-column align-items-end gap-1">
+                                    <span class="badge @(rule.Enabled ? "text-bg-success" : "text-bg-secondary")">@(rule.Enabled ? "Enabled" : "Disabled")</span>
+                                    @if (rule.RequiresApproval)
+                                    {
+                                        <span class="badge text-bg-warning text-dark">Approval gated</span>
+                                    }
+                                    <span class="text-muted small">Updated @rule.UpdatedAtUtc.ToLocalTime().ToString("g")</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+

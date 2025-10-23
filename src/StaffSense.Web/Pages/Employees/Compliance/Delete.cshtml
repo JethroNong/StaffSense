@@ -1,0 +1,50 @@
+@page "{employeeId}/{id}"
+@model StaffSense.Web.Pages.Employees.Compliance.DeleteModel
+@using StaffSense.Web.Models
+@{
+    ViewData["Title"] = "Delete Compliance Record";
+}
+
+<div class="container py-5">
+    <div class="mb-3">
+        <a class="btn btn-link" asp-page="/Employees/Details" asp-route-id="@Model.EmployeeId">&larr; Back to profile</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h1 class="h4 mb-0">Delete compliance record</h1>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">This action will permanently delete the compliance record for <strong>@Model.EmployeeName</strong>.</p>
+
+                    <dl class="row">
+                        <dt class="col-sm-4">Document</dt>
+                        <dd class="col-sm-8">@Model.Document</dd>
+                        <dt class="col-sm-4">Category</dt>
+                        <dd class="col-sm-8">@Model.Category</dd>
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">@Model.Status</dd>
+                        <dt class="col-sm-4">Expiry</dt>
+                        <dd class="col-sm-8">@(Model.ExpiryDate?.ToString("dd MMM yyyy") ?? "-")</dd>
+                    </dl>
+
+                    @if (Model.HasAttachment)
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            <strong>Attachment:</strong> @Model.AttachmentName (@Model.AttachmentSize) will also be removed from storage.
+                        </div>
+                    }
+
+                    <form method="post">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a class="btn btn-outline-secondary" asp-page="/Employees/Details" asp-route-id="@Model.EmployeeId">Cancel</a>
+                            <button type="submit" class="btn btn-danger">Delete record</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

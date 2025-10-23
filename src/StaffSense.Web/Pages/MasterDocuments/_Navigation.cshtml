@@ -1,0 +1,13 @@
+@{
+    var currentPage = (ViewData["DocumentWarehouseTab"] as string) ?? (ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty);
+    string Active(string key) => string.Equals(currentPage, key, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+
+<ul class="nav nav-pills flex-wrap mb-4">
+    <li class="nav-item"><a class="nav-link @Active("MasterDocuments")" asp-page="/MasterDocuments/Index">Master Documents</a></li>
+    <li class="nav-item"><a class="nav-link @Active("Templates")" asp-page="/MasterDocuments/Templates">Templates</a></li>
+    <li class="nav-item"><a class="nav-link @Active("Rules")" asp-page="/MasterDocuments/Rules">Document Rules</a></li>
+    <li class="nav-item"><a class="nav-link @Active("Analytics")" asp-page="/MasterDocuments/Analytics">Analytics</a></li>
+    <li class="nav-item"><a class="nav-link @(Active("Upload")) @(Active("Upload") == string.Empty ? "text-muted" : string.Empty)" asp-page="/MasterDocuments/Ingest"><i class="bi bi-upload me-1"></i>Upload / Quarantine</a></li>
+</ul>
+

@@ -1,0 +1,171 @@
+@page
+@model StaffSense.Web.Pages.MasterDocuments.IndexModel
+@using StaffSense.Web.Models.MasterDocuments
+@{
+    ViewData["Title"] = "Master Document Dashboard";
+    ViewData["DocumentWarehouseTab"] = "MasterDocuments";
+    var dashboard = Model.Dashboard;
+    var kpis = dashboard.Kpis;
+}
+
+<partial name="_Navigation" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Master Document Dashboard</h1>
+        <p class="text-muted mb-0">Single view of controlled documents with compliance readiness, status tracking, and relevance coverage.</p>
+    </div>
+    <div class="text-muted small">
+        Snapshot @dashboard.GeneratedAtUtc.ToLocalTime().ToString("g"). Creation and bulk tooling are available under Admin & Upload tabs.
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-2 col-sm-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Active Documents</div>
+                <div class="display-6 fw-semibold">@kpis.ActiveDocuments</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-sm-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Pending Reviews</div>
+                <div class="display-6 fw-semibold text-warning">@kpis.PendingReviews</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-sm-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Pending Approvals</div>
+                <div class="display-6 fw-semibold text-danger">@kpis.PendingApprovals</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-sm-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Expiring Soon</div>
+                <div class="display-6 fw-semibold text-danger">@kpis.ExpiringSoon</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-sm-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Training Assignments</div>
+                <div class="display-6 fw-semibold text-primary">@kpis.UpcomingTraining</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-sm-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted text-uppercase small">Avg. Conformance</div>
+                <div class="display-6 fw-semibold">@kpis.AverageConformanceScore.ToString("0.0")</div>
+                <div class="text-muted small">Alerts: @kpis.ExternalReferenceAlerts</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Document</th>
+                        <th scope="col">Owner / Dept</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Version</th>
+                        <th scope="col">Next Review</th>
+                        <th scope="col">QC & Tasks</th>
+                        <th scope="col">References</th>
+                        <th scope="col">Updated</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!dashboard.Documents.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">Dashboard is empty. Upload your first master document from the <strong>Upload / Quarantine</strong> tab.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var doc in dashboard.Documents)
+                        {
+                            var statusBadge = doc.Status switch
+                            {
+                                MasterDocumentStatus.Master => "text-bg-success",
+                                MasterDocumentStatus.Approved => "text-bg-success",
+                                MasterDocumentStatus.InReview => "text-bg-warning",
+                                MasterDocumentStatus.Uploaded => "text-bg-info",
+                                MasterDocumentStatus.Draft => "text-bg-info",
+                                MasterDocumentStatus.Obsolete => "text-bg-secondary",
+                                MasterDocumentStatus.Archived => "text-bg-dark",
+                                _ => "text-bg-secondary"
+                            };
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@doc.Title</div>
+                                    <div class="text-muted small">@doc.DocNumber · @doc.Type</div>
+                                </td>
+                                <td>
+                                    <div>@doc.Owner</div>
+                                    <div class="text-muted small">@doc.Department</div>
+                                </td>
+                                <td><span class="badge @statusBadge">@doc.Status</span></td>
+                                <td>@doc.CurrentVersion</td>
+                                <td>
+                                    @if (doc.NextReviewDate is null)
+                                    {
+                                        <span class="text-muted">Pending</span>
+                                    }
+                                    else if (doc.NextReviewDate <= DateOnly.FromDateTime(DateTime.UtcNow))
+                                    {
+                                        <span class="text-danger fw-semibold">@doc.NextReviewDate</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@doc.NextReviewDate</span>
+                                    }
+                                    @if (doc.TrainingRequired)
+                                    {
+                                        <span class="badge text-bg-primary ms-1">Training</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @(doc.OutstandingChecklistItems > 0 ? "text-bg-warning" : "text-bg-success")">
+                                        QC: @doc.OutstandingChecklistItems
+                                    </span>
+                                    <span class="badge @(doc.PendingTasks > 0 ? "text-bg-danger" : "text-bg-success") ms-1">
+                                        Tasks: @doc.PendingTasks
+                                    </span>
+                                </td>
+                                <td>
+                                    @doc.ExternalReferenceCount
+                                    @if (doc.ExternalReferenceAlerts > 0)
+                                    {
+                                        <span class="badge text-bg-danger ms-1">@doc.ExternalReferenceAlerts</span>
+                                    }
+                                </td>
+                                <td>@doc.UpdatedAtUtc.ToLocalTime().ToString("g")</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary" asp-page="Details" asp-route-id="@doc.DocumentId">Open</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+

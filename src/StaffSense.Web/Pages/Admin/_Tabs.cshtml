@@ -1,0 +1,25 @@
+@{
+    var tabs = new[]
+    {
+        (Title: "Overview", Page: "/Admin/Index"),
+        (Title: "Roles", Page: "/Admin/Roles"),
+        (Title: "Teams", Page: "/Admin/Teams"),
+        (Title: "Documents", Page: "/Admin/Documents"),
+        (Title: "Templates", Page: "/Admin/DocumentTemplates"),
+        (Title: "Policies", Page: "/Admin/Policies"),
+        (Title: "Field Config", Page: "/Admin/FieldConfig"),
+        (Title: "Approvals", Page: "/Admin/Approvals"),
+        (Title: "Options", Page: "/Admin/Options")
+    };
+    var current = ViewData["AdminTab"] as string ?? ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+    string Active(string title, string page) => current.Equals(title, StringComparison.OrdinalIgnoreCase) || current.Equals(page, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+
+<ul class="nav nav-tabs flex-wrap mb-4">
+    @foreach (var tab in tabs)
+    {
+        <li class="nav-item">
+            <a class="nav-link @Active(tab.Title, tab.Page)" asp-page="@tab.Page">@tab.Title</a>
+        </li>
+    }
+</ul>

@@ -1,0 +1,66 @@
+@page
+@model StaffSense.Web.Pages.Admin.ApprovalsModel
+@{
+    ViewData["Title"] = "Admin Panel - Approvals";
+    ViewData["AdminTab"] = "Approvals";
+}
+
+<partial name="_Tabs" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Approval Queue</h1>
+        <p class="text-muted mb-0">Track outstanding sign-offs for master documents and ensure four-eyes governance is respected.</p>
+    </div>
+    <button class="btn btn-outline-secondary" disabled>Download queue</button>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Document</th>
+                    <th>Stage</th>
+                    <th>Uploaded</th>
+                    <th>Outstanding roles</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Queue.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">Approval queue is empty.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Queue)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@item.Title</div>
+                                <div class="text-muted small">@item.DocNumber</div>
+                            </td>
+                            <td>@item.Stage</td>
+                            <td>@item.SubmittedAtUtc.ToLocalTime().ToString("g")</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var role in item.OutstandingRoles)
+                                    {
+                                        <span class="badge text-bg-warning text-dark">@role</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" asp-page="/MasterDocuments/Details" asp-route-id="@item.DocumentId">Review</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

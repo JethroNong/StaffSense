@@ -1,0 +1,244 @@
+﻿@page "{id}"
+@model StaffSense.Web.Pages.Employees.DetailsModel
+@using StaffSense.Web.Models
+@{
+    ViewData["Title"] = "Employee Details";
+    var complianceRecords = Model.Employee.Compliance.OrderBy(c => c.Importance).ToArray();
+}
+
+<div class="container py-5">
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.StatusMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <a class="btn btn-link" asp-page="Index">&larr; Back to directory</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-page="Edit" asp-route-id="@Model.Employee.EmployeeId">Edit employee</a>
+            <form method="post" asp-page-handler="Deactivate" asp-route-id="@Model.Employee.EmployeeId" class="d-inline">
+                <button type="submit" class="btn btn-outline-warning">Deactivate</button>
+            </form>
+            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Employee.EmployeeId" class="d-inline" onsubmit="return confirm('This will permanently remove the employee without leave/compliance history. Continue?');">
+                <button type="submit" class="btn btn-outline-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    @if (Model.HasComplianceRecords || Model.HasLeaveBalanceRecords)
+    {
+        <p class="text-muted small mb-4">To preserve leave and compliance integrity, delete is only available when no historical records exist. Deactivate this employee instead.</p>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h2 class="h5 mb-0">Profile</h2>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Employee ID</dt>
+                        <dd class="col-sm-8">@Model.Employee.EmployeeId</dd>
+                        <dt class="col-sm-4">Name</dt>
+                        <dd class="col-sm-8">@Model.Employee.EmployeeName</dd>
+                        <dt class="col-sm-4">Job title</dt>
+                        <dd class="col-sm-8">@Model.Employee.JobTitle</dd>
+                        <dt class="col-sm-4">Primary role</dt>
+                        <dd class="col-sm-8">@Model.PrimaryRole</dd>
+                        <dt class="col-sm-4">Department</dt>
+                        <dd class="col-sm-8">@Model.Employee.Department</dd>
+                        <dt class="col-sm-4">Manager</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Employee.ManagerEmployeeId) ? "-" : Model.Employee.ManagerEmployeeId)</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h2 class="h6 mb-0">Contact</h2>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Email:</strong> @Model.Employee.Email</p>
+                    <p class="mb-1"><strong>Phone:</strong> @Model.Employee.PhoneNumber</p>
+                    <p class="mb-1"><strong>Location:</strong> @Model.Employee.Location</p>
+                    <p class="mb-0"><strong>Emergency:</strong> @Model.Employee.EmergencyContactName (@Model.Employee.EmergencyContactRelationship) &bull; @Model.Employee.EmergencyContactPhone</p>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h2 class="h6 mb-0">Employment</h2>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Type:</strong> @Model.Employee.EmploymentType</p>
+                    <p class="mb-1"><strong>Status:</strong> @Model.Employee.EmploymentStatus</p>
+                    <p class="mb-1"><strong>Hire date:</strong> @Model.Employee.HireDate?.ToString("dd MMM yyyy") ?? "-"</p>
+                    <p class="mb-1"><strong>Probation end:</strong> @Model.Employee.ProbationEndDate?.ToString("dd MMM yyyy") ?? "-"</p>
+                    <p class="mb-0"><strong>Date of birth:</strong> @Model.Employee.DateOfBirth?.ToString("dd MMM yyyy") ?? "-"</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Compliance Summary</h2>
+            <a class="btn btn-sm btn-outline-primary" asp-page="/Employees/Compliance/Create" asp-route-employeeId="@Model.Employee.EmployeeId">Add record</a>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                @switch (Model.ComplianceStatus)
+                {
+                    case ComplianceStatus.Valid:
+                        <span class="badge text-bg-success">Fully compliant</span>
+                        break;
+                    case ComplianceStatus.ExpiringSoon:
+                        <span class="badge text-bg-warning">Attention soon</span>
+                        break;
+                    default:
+                        <span class="badge text-bg-danger">Action required</span>
+                        break;
+                }
+            </div>
+
+            @if (complianceRecords.Length == 0)
+            {
+                <p class="text-muted mb-0">No compliance records uploaded yet. Add a record to begin tracking certifications and policy acknowledgements.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Document</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Issued</th>
+                                <th scope="col">Expires</th>
+                                <th scope="col">Reference</th>
+                                <th scope="col" class="text-end">Attachment</th>
+                            <th scope="col" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in complianceRecords)
+                            {
+                                var category = string.IsNullOrWhiteSpace(item.Category) ? "General" : item.Category;
+                                var hasAttachment = !string.IsNullOrWhiteSpace(item.StoredFileName) && item.FileSizeBytes > 0;
+                                var storageProvider = string.IsNullOrWhiteSpace(item.StorageProvider) ? ComplianceDocumentProviders.Local : item.StorageProvider;
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@item.Document</div>
+                                        <div class="text-muted small">Category: @category</div>
+                                        @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                        {
+                                            <div class="text-muted small">@item.Notes</div>
+                                        }
+                                        @if (hasAttachment)
+                                        {
+                                            <div class="text-muted small">Stored via @storageProvider
+                                                @if (item.UploadedAtUtc != DateTime.MinValue)
+                                                {
+                                                    <span>&bull; Uploaded @item.UploadedAtUtc.ToLocalTime().ToString("g")</span>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        @switch (item.Status)
+                                        {
+                                            case ComplianceStatus.Valid:
+                                                <span class="badge text-bg-success">Valid</span>
+                                                break;
+                                            case ComplianceStatus.ExpiringSoon:
+                                                <span class="badge text-bg-warning">Expiring soon</span>
+                                                break;
+                                            default:
+                                                <span class="badge text-bg-danger">Missing</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        <div>@(item.IssuedDate?.ToString("dd MMM yyyy") ?? "-")</div>
+                                        @if (!string.IsNullOrWhiteSpace(item.IssuedBy))
+                                        {
+                                            <div class="text-muted small">@item.IssuedBy</div>
+                                        }
+                                    </td>
+                                    <td>@(item.ExpiryDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.ReferenceNumber) ? "-" : item.ReferenceNumber)</td>
+                                    <td class="text-end">
+                                        @if (hasAttachment)
+                                        {
+                                            <div class="d-flex flex-column align-items-end">
+                                                <a class="btn btn-sm btn-outline-primary" asp-page="/Employees/Compliance/Download" asp-route-employeeId="@Model.Employee.EmployeeId" asp-route-id="@item.Id">Download</a>
+                                                <div class="text-muted small mt-1">@Model.FormatFileSize(item.FileSizeBytes)</div>
+                                                <div class="text-muted small">@storageProvider</div>
+                                                @if (!string.IsNullOrWhiteSpace(item.DocumentChecksum))
+                                                {
+                                                    <div class="text-muted small">Checksum: <code>@item.DocumentChecksum</code></div>
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-light">
+            <h2 class="h5 mb-0">Leave balances</h2>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Type</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Used</th>
+                            <th scope="col">Pending</th>
+                            <th scope="col">Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var balance in Model.Employee.LeaveBalances)
+                        {
+                            <tr>
+                                <td>@balance.LeaveType</td>
+                                <td>@balance.TotalAllocated</td>
+                                <td>@balance.Used</td>
+                                <td>@balance.Pending</td>
+                                <td class="fw-semibold">@balance.Remaining</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+

@@ -1,0 +1,166 @@
+﻿@page "{id}"
+@model StaffSense.Web.Pages.Employees.EditModel
+@{
+    ViewData["Title"] = "Edit Employee";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6 fw-semibold mb-0">Edit Employee</h1>
+            <p class="text-muted mb-0">Update employee profile details stored in SQL.</p>
+        </div>
+        <a class="btn btn-outline-secondary" asp-page="Details" asp-route-id="@Model.Input.EmployeeId">Cancel</a>
+    </div>
+
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" asp-for="Input.AzureAdObjectId" />
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light">
+                        <h2 class="h6 mb-0">Identity</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="Input.EmployeeId" class="form-label"></label>
+                            <input asp-for="Input.EmployeeId" class="form-control" />
+                            <span asp-validation-for="Input.EmployeeId" class="text-danger"></span>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col">
+                                <label asp-for="Input.FirstName" class="form-label"></label>
+                                <input asp-for="Input.FirstName" class="form-control" />
+                                <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="col">
+                                <label asp-for="Input.LastName" class="form-label"></label>
+                                <input asp-for="Input.LastName" class="form-control" />
+                                <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label asp-for="Input.JobTitle" class="form-label"></label>
+                            <input asp-for="Input.JobTitle" class="form-control" />
+                            <span asp-validation-for="Input.JobTitle" class="text-danger"></span>
+                        </div>
+                        <div class="mt-3">
+                            <label asp-for="Input.PrimaryRole" class="form-label"></label>
+                            <input asp-for="Input.PrimaryRole" class="form-control" />
+                            <span asp-validation-for="Input.PrimaryRole" class="text-danger"></span>
+                        </div>
+                        <div class="mt-3">
+                            <label asp-for="Input.JobRoleId" class="form-label"></label>
+                            <select asp-for="Input.JobRoleId" asp-items="Model.JobRoleOptions" class="form-select"></select>
+                            <div class="form-text">Job roles define required compliance documents per position.</div>
+                            <span asp-validation-for="Input.JobRoleId" class="text-danger"></span>
+                        </div>
+                        <div class="mt-3">
+                            <label asp-for="Input.Department" class="form-label"></label>
+                            <input asp-for="Input.Department" class="form-control" />
+                            <span asp-validation-for="Input.Department" class="text-danger"></span>
+                        </div>
+                        <div class="mt-3">
+                            <label asp-for="Input.ManagerEmployeeId" class="form-label"></label>
+                            <select asp-for="Input.ManagerEmployeeId" asp-items="Model.ManagerOptions" class="form-select"></select>
+                            <span asp-validation-for="Input.ManagerEmployeeId" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light">
+                        <h2 class="h6 mb-0">Contact</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="Input.Email" class="form-label"></label>
+                            <input asp-for="Input.Email" class="form-control" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Input.PhoneNumber" class="form-label"></label>
+                            <input asp-for="Input.PhoneNumber" class="form-control" />
+                            <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Input.Location" class="form-label"></label>
+                            <input asp-for="Input.Location" class="form-control" />
+                            <span asp-validation-for="Input.Location" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Input.DateOfBirth" class="form-label"></label>
+                            <input asp-for="Input.DateOfBirth" class="form-control" type="date" />
+                            <span asp-validation-for="Input.DateOfBirth" class="text-danger"></span>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col">
+                                <label asp-for="Input.EmergencyContactName" class="form-label"></label>
+                                <input asp-for="Input.EmergencyContactName" class="form-control" />
+                                <span asp-validation-for="Input.EmergencyContactName" class="text-danger"></span>
+                            </div>
+                            <div class="col">
+                                <label asp-for="Input.EmergencyContactRelationship" class="form-label"></label>
+                                <input asp-for="Input.EmergencyContactRelationship" class="form-control" />
+                                <span asp-validation-for="Input.EmergencyContactRelationship" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label asp-for="Input.EmergencyContactPhone" class="form-label"></label>
+                            <input asp-for="Input.EmergencyContactPhone" class="form-control" />
+                            <span asp-validation-for="Input.EmergencyContactPhone" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light">
+                        <h2 class="h6 mb-0">Employment</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col">
+                                <label asp-for="Input.EmploymentType" class="form-label"></label>
+                                <select asp-for="Input.EmploymentType" asp-items="Model.EmploymentTypeOptions" class="form-select"></select>
+                                <span asp-validation-for="Input.EmploymentType" class="text-danger"></span>
+                            </div>
+                            <div class="col">
+                                <label asp-for="Input.EmploymentStatus" class="form-label"></label>
+                                <select asp-for="Input.EmploymentStatus" asp-items="Model.EmploymentStatusOptions" class="form-select"></select>
+                                <span asp-validation-for="Input.EmploymentStatus" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-1">
+                            <div class="col">
+                                <label asp-for="Input.HireDate" class="form-label"></label>
+                                <input asp-for="Input.HireDate" class="form-control" type="date" />
+                                <span asp-validation-for="Input.HireDate" class="text-danger"></span>
+                            </div>
+                            <div class="col">
+                                <label asp-for="Input.ProbationEndDate" class="form-label"></label>
+                                <input asp-for="Input.ProbationEndDate" class="form-control" type="date" />
+                                <span asp-validation-for="Input.ProbationEndDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label asp-for="Input.TerminationDate" class="form-label"></label>
+                            <input asp-for="Input.TerminationDate" class="form-control" type="date" />
+                            <span asp-validation-for="Input.TerminationDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-4">Save changes</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

@@ -1,0 +1,466 @@
+﻿@page
+@model StaffSense.Web.Pages.IndexModel
+@using StaffSense.Web.Models
+@using System.Linq
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Staff Sense Workforce Operations";
+    var analytics = Model.Pulse;
+    var status = Model.IntegrationStatus;
+    var displayName = Model.DisplayName;
+    var roleLabel = Model.RoleLabel;
+    var isAdmin = Model.IsAdmin;
+    var isManager = Model.IsManager;
+    var isEmployee = Model.IsEmployee;
+    var quickActions = Model.QuickActions;
+    var priorities = Model.PriorityItems;
+    var managerPending = Model.ManagerPendingRequests;
+    var employeeComplianceGaps = Model.EmployeeComplianceGaps;
+    var employeeUpcoming = Model.EmployeeUpcomingLeave;
+    var autoSpark = Model.Sparklines.FirstOrDefault(s => s.ElementId == "sparkline-auto");
+    var escalationSpark = Model.Sparklines.FirstOrDefault(s => s.ElementId == "sparkline-escalations");
+    double autoCurrent = autoSpark?.Values.Count > 0 ? autoSpark.Values[^1] : analytics.AutoApprovalRate;
+    double autoDelta = autoSpark?.Values.Count >= 2 ? autoSpark.Values[^1] - autoSpark.Values[^2] : 0;
+    double escalationCurrent = escalationSpark?.Values.Count > 0 ? escalationSpark.Values[^1] : analytics.PendingEscalations;
+    double escalationDelta = escalationSpark?.Values.Count >= 2 ? escalationSpark.Values[^1] - escalationSpark.Values[^2] : 0;
+    string FormatDeltaLocal(double value, string suffix = "pts") => value == 0 ? "No change" : $"{(value > 0 ? "+" : string.Empty)}{value:0.#} {suffix}";
+    var readinessClass = analytics.ReadinessScore >= 80 ? "text-success" : analytics.ReadinessScore >= 60 ? "text-warning" : "text-danger";
+    var sparklineJson = JsonSerializer.Serialize(Model.Sparklines, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+}
+
+<section class="py-4 bg-body-tertiary border-bottom">
+    <div class="container">
+        <div class="row g-4 align-items-stretch">
+            <div class="col-xl-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <span class="badge bg-primary-subtle text-primary text-uppercase small">@roleLabel</span>
+                                <h1 class="h2 mt-2 mb-1">Welcome back, @displayName</h1>
+                                <p class="text-muted mb-0">Monitor automation coverage, compliance health, and integration readiness in one workspace tailored to your responsibilities.</p>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-semibold text-muted small">Readiness score</div>
+                                <div class="display-6 @readinessClass">@analytics.ReadinessScore.ToString("0.#")</div>
+                                <div class="text-muted small">@FormatDeltaLocal(autoDelta)</div>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-4">
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-white shadow-sm h-100">
+                                    <div class="text-muted small text-uppercase">Auto approvals</div>
+                                    <div class="h4 mb-0">@autoCurrent.ToString("0.#")<span class="fs-6">%</span></div>
+                                    <div class="text-muted small">@FormatDeltaLocal(autoDelta)</div>
+                                    @if (autoSpark is not null)
+                                    {
+                                        <div class="mt-2">
+                                            <div style="height:60px">
+                                                <canvas id="@autoSpark.ElementId"></canvas>
+                                            </div>
+                                            <div class="text-muted small">@autoSpark.Legend</div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-white shadow-sm h-100">
+                                    <div class="text-muted small text-uppercase">Pending escalations</div>
+                                    <div class="h4 mb-0 @(escalationCurrent > 0 ? "text-warning" : string.Empty)">@escalationCurrent.ToString("0.#")</div>
+                                    <div class="text-muted small">@FormatDeltaLocal(escalationDelta, "req")</div>
+                                    @if (escalationSpark is not null)
+                                    {
+                                        <div class="mt-2">
+                                            <div style="height:60px">
+                                                <canvas id="@escalationSpark.ElementId"></canvas>
+                                            </div>
+                                            <div class="text-muted small">@escalationSpark.Legend</div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-white shadow-sm h-100">
+                                    <div class="text-muted small text-uppercase">Integrations</div>
+                                    <div class="h4 mb-0 @(status.OutageMode ? "text-danger" : "text-success")">@(status.OutageMode ? "Degraded" : "Operational")</div>
+                                    <div class="text-muted small">@status.EventsSentLastHour events last hour</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-4 g-3">
+                            @if (isManager && managerPending.Any())
+                            {
+                                <div class="col-md-6">
+                                    <div class="bg-white border rounded-3 p-3 h-100">
+                                        <div class="fw-semibold">Next escalations</div>
+                                        <ul class="list-unstyled small text-muted mb-0">
+                                            @foreach (var item in managerPending.Take(3))
+                                            {
+                                                <li>@item.EmployeeName - @item.LeaveType (@item.StartDate:dd MMM - @item.EndDate:dd MMM)</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                            @if (isEmployee && employeeComplianceGaps.Any())
+                            {
+                                <div class="col-md-6">
+                                    <div class="bg-white border rounded-3 p-3 h-100">
+                                        <div class="fw-semibold">Compliance follow-ups</div>
+                                        <ul class="list-unstyled small text-muted mb-0">
+                                            @foreach (var gap in employeeComplianceGaps.Take(3))
+                                            {
+                                                <li>@gap.Document - @(gap.ExpiryDate is DateOnly d ? $"exp. {d:dd MMM}" : "pending evidence")</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                            @if (isEmployee && employeeUpcoming.Any())
+                            {
+                                <div class="col-md-6">
+                                    <div class="bg-white border rounded-3 p-3 h-100">
+                                        <div class="fw-semibold">Upcoming approved leave</div>
+                                        <ul class="list-unstyled small text-muted mb-0">
+                                            @foreach (var request in employeeUpcoming)
+                                            {
+                                                <li>@request.StartDate:dd MMM - @request.EndDate:dd MMM - @request.RequestedDays.ToString("0.#") day(s) (@request.Status)</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h2 class="h5">Operations snapshot</h2>
+                        <div class="d-flex flex-column gap-3 mt-3">
+                            <div>
+                                <div class="fw-semibold">Coverage outlook</div>
+                                <div class="text-muted small">Readiness blends auto-approval velocity, capacity pressure, and backlog to highlight staffing risk.</div>
+                            </div>
+                            <div>
+                                <div class="fw-semibold">Manager workload</div>
+                                <div class="text-muted small">@analytics.PendingEscalations manager action(s) outstanding. Use the queue to keep responses same-day.</div>
+                            </div>
+                            <div>
+                                <div class="fw-semibold">Integration health</div>
+                                <div class="text-muted small">@(status.OutageMode ? "Investigate the open incident before downstream notifications resume." : "Integrations are online; alerts and reports are delivering normally.")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Quick actions</h2>
+            <span class="text-muted small">Tailored to your role</span>
+        </div>
+        <div class="row g-3">
+            @foreach (var action in quickActions)
+            {
+                <div class="col-md-6 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="h6">@action.Title</h3>
+                            <p class="text-muted small flex-grow-1">@action.Description</p>
+                            <a class="btn btn-outline-primary mt-3" href="@action.Link">@action.ButtonLabel</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="py-4 bg-body">
+    <div class="container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-white border-0 pb-0">
+                        <h2 class="h5 mb-1">My priorities</h2>
+                        <p class="text-muted small mb-0">Keep work moving by tackling the items with the biggest impact.</p>
+                    </div>
+                    <div class="card-body pt-3">
+
+                        <ul class="list-group list-group-flush">
+                            @foreach (var item in priorities)
+                            {
+                                <li class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <span class="badge @item.BadgeClass me-2">Action</span>
+                                            <span class="fw-semibold">@item.Title</span>
+                                            <div class="text-muted small">@item.Detail</div>
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(item.Link))
+                                        {
+                                            <a class="small fw-semibold" href="@item.Link">Open</a>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6" id="integrations">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-white border-0 pb-0">
+                        <h2 class="h5 mb-1">Integration activity</h2>
+                        <p class="text-muted small mb-0">Track outbound Teams alerts and webhooks to downstream systems.</p>
+                    </div>
+                    <div class="card-body pt-3">
+                        <form method="get" class="row g-2 align-items-end mb-3" aria-label="Filter integration activity">
+                            <div class="col-md-3">
+                                <label class="form-label text-muted small" for="integrationChannel">Channel</label>
+                                <select id="integrationChannel" name="IntegrationChannel" class="form-select form-select-sm">
+                                    <option value="">All channels</option>
+                                    @foreach (var channel in Model.AvailableIntegrationChannels)
+                                    {
+                                        <option value="@channel" selected="@(string.Equals(Model.IntegrationChannel, channel, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@channel</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label text-muted small" for="integrationSuccess">Outcome</label>
+                                <select id="integrationSuccess" name="IntegrationSuccess" class="form-select form-select-sm">
+                                    <option value="">All</option>
+                                    <option value="true" selected="@(Model.IntegrationSuccess == true ? "selected" : null)">Success</option>
+                                    <option value="false" selected="@(Model.IntegrationSuccess == false ? "selected" : null)">Failure</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label text-muted small" for="integrationLookback">Lookback</label>
+                                <select id="integrationLookback" name="IntegrationLookbackHours" class="form-select form-select-sm">
+                                    <option value="">All time</option>
+                                    <option value="1" selected="@(Model.IntegrationLookbackHours == 1 ? "selected" : null)">Last hour</option>
+                                    <option value="24" selected="@(Model.IntegrationLookbackHours == 24 ? "selected" : null)">24 hours</option>
+                                    <option value="168" selected="@(Model.IntegrationLookbackHours == 168 ? "selected" : null)">7 days</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label text-muted small" for="integrationActor">Actor</label>
+                                <input id="integrationActor" name="IntegrationActor" value="@Model.IntegrationActor" class="form-control form-control-sm" placeholder="Role" />
+                            </div>
+                            <div class="col-md-1 d-grid">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Apply</button>
+                            </div>
+                        </form>
+                        @if (!Model.IntegrationEvents.Any())
+                        {
+                            <p class="text-muted mb-0">No recent integration events. Trigger a sample alert using the controls below.</p>
+                        }
+                        else
+                        {
+                            <div class="list-group list-group-flush">
+                                @foreach (var evt in Model.IntegrationEvents)
+                                {
+                                    <div class="list-group-item px-0">
+                                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <span class="badge @(evt.Success ? "text-bg-success" : "text-bg-danger")">@evt.Channel</span>
+                                                <span class="fw-semibold ms-2">@evt.Message</span>
+                                                <div class="text-muted small">
+                                                    @evt.TimestampUtc.ToLocalTime().ToString("g")
+                                                    <span class="ms-2">Actor: @(string.IsNullOrWhiteSpace(evt.ActorRole) ? "System" : evt.ActorRole)</span>
+                                                </div>
+                                            </div>
+                                            <div class="text-muted small text-md-end">
+                                                <span class="fw-semibold @(evt.Success ? "text-success" : "text-danger")">@(evt.Success ? "Delivered" : "Failed")</span>
+                                                <div>@(evt.Success ? "Sent downstream" : "Retry scheduled")</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="card-footer bg-white border-0 pt-0">
+                        <form method="post" asp-page-handler="Trigger" class="mb-2">
+                            <input type="hidden" name="channel" value="Teams" />
+                            <input type="hidden" name="message" value="Leave approval notification sent" />
+                            <button type="submit" class="btn btn-outline-primary w-100">Send Teams update</button>
+                        </form>
+                        <form method="post" asp-page-handler="Trigger" class="mb-2">
+                            <input type="hidden" name="channel" value="Webhook" />
+                            <input type="hidden" name="message" value="Compliance report exported" />
+                            <button type="submit" class="btn btn-outline-primary w-100">Send webhook</button>
+                        </form>
+                        <form method="post" asp-page-handler="ToggleOutage">
+                            <input type="hidden" name="enable" value="@(status.OutageMode ? "false" : "true")" />
+                            <button type="submit" class="btn @(status.OutageMode ? "btn-success" : "btn-danger") w-100">
+                                @(status.OutageMode ? "Resolve incident" : "Simulate incident")
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (isEmployee)
+{
+    <section class="py-4">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white border-0 pb-0">
+                            <h2 class="h6 mb-1">Compliance status</h2>
+                            <p class="text-muted small mb-0">Keep documents up to date to maintain access to rosters and systems.</p>
+                        </div>
+                        <div class="card-body pt-3">
+                        @if (!employeeComplianceGaps.Any())
+                            {
+                                <p class="text-muted mb-0">All documents are current. Great work.</p>
+                            }
+                            else
+                            {
+                                <ul class="list-group list-group-flush">
+                                    @foreach (var gap in employeeComplianceGaps)
+                                    {
+                                        <li class="list-group-item px-0 d-flex justify-content-between">
+                                            <div>
+                                                <strong>@gap.Document</strong>
+                                                <div class="text-muted small">
+                                                    @gap.Status
+                                                    @if (gap.ExpiryDate is DateOnly expiry)
+                                                    {
+                                                        <span>- expires @expiry:dd MMM yyyy</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <span class="badge @(gap.Status == ComplianceStatus.Missing ? "text-bg-danger" : "text-bg-warning")">@gap.Status</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white border-0 pb-0">
+                            <h2 class="h6 mb-1">Upcoming leave</h2>
+                            <p class="text-muted small mb-0">Approved and auto-approved requests on your calendar.</p>
+                        </div>
+                        <div class="card-body pt-3">
+                        @if (!employeeUpcoming.Any())
+                            {
+                                <p class="text-muted mb-0">No approved leave yet. Plan ahead to avoid overlap during busy periods.</p>
+                            }
+                            else
+                            {
+                                <ul class="list-group list-group-flush">
+                                    @foreach (var request in employeeUpcoming)
+                                    {
+                                        <li class="list-group-item px-0 d-flex justify-content-between">
+                                            <div>
+                                                <strong>@request.StartDate:dd MMM - @request.EndDate:dd MMM</strong>
+                                                <div class="text-muted small">@request.RequestedDays.ToString("0.#") day(s)</div>
+                                            </div>
+                                            <span class="badge text-bg-success">@request.Status</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="py-4 bg-body">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h2 class="h5">Rollout playbook</h2>
+                        <ol class="mb-0 ps-3">
+                            <li class="mb-3"><strong>Benchmark readiness.</strong> Align leadership on automation goals using the live KPIs.</li>
+                            <li class="mb-3"><strong>Configure guardrails.</strong> Tune leave policies, overlaps, and compliance dependencies per business unit.</li>
+                            <li class="mb-3"><strong>Empower managers.</strong> Route escalations with full context and capture audit notes as decisions land.</li>
+                            <li><strong>Connect systems.</strong> Point integrations to the HRIS or collaboration stack once the pilot stabilises.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h2 class="h5">Resources</h2>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-3"><strong>Data blueprints:</strong> Adjust Data/demo-data.json or presets to mirror each workforce profile.</li>
+                            <li class="mb-3"><strong>Documentation:</strong> Product specs, architecture, and user stories live under docs/.</li>
+                            <li class="mb-3"><strong>Technology stack:</strong> ASP.NET Core, EF Core, Bootstrap, LocalDB - ready for on-prem or cloud deploys.</li>
+                            <li><strong>Roadmap ready:</strong> Extend with SSO, regional calendars, or payroll exports using the modular services.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" integrity="sha384-jPDXnnPgkBCoy1iTRcb6ZH2504FLRSxekvAbe4MAwda9XuMAru2m5u7Bybi5sS02" crossorigin="anonymous"></script>
+    <script>
+        const sparklineSeries = @Html.Raw(sparklineJson);
+        sparklineSeries.forEach(series => {
+            const canvas = document.getElementById(series.elementId);
+            if (!canvas) {
+                return;
+            }
+            const ctx = canvas.getContext("2d");
+            new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: series.labels,
+                    datasets: [{
+                        data: series.values,
+                        borderColor: series.color,
+                        fill: false,
+                        tension: 0.35,
+                        pointRadius: 0,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: context => series.label + ": " + context.formattedValue
+                            },
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: { display: false },
+                        y: { display: false }
+                    }
+                }
+            });
+        });
+    </script>
+}
+
+
+

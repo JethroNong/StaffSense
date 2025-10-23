@@ -1,0 +1,81 @@
+@page
+@model StaffSense.Web.Pages.Admin.PoliciesModel
+@using StaffSense.Web.Models.MasterDocuments
+@{
+    ViewData["Title"] = "Admin Panel - Policies";
+    ViewData["AdminTab"] = "Policies";
+}
+
+<partial name="_Tabs" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Company Policy Catalogue</h1>
+        <p class="text-muted mb-0">Monitor policy ownership, review cadence, and training alignment.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary" disabled><i class="bi bi-upload me-1"></i>Import Policy</button>
+        <button class="btn btn-outline-secondary" disabled>Assign Owners</button>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Policy</th>
+                    <th>Status</th>
+                    <th>Version</th>
+                    <th>Next Review</th>
+                    <th>Owner</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Policies.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">No policies on record. Upload a policy document from the warehouse.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var policy in Model.Policies)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@policy.Title</div>
+                                <div class="text-muted small">@policy.DocNumber</div>
+                            </td>
+                            <td><span class="badge text-bg-secondary">@policy.Status</span></td>
+                            <td>@policy.CurrentVersion</td>
+                            <td>
+                                @if (policy.NextReviewDate is null)
+                                {
+                                    <span class="text-muted">Pending</span>
+                                }
+                                else if (policy.NextReviewDate.Value <= DateOnly.FromDateTime(DateTime.UtcNow))
+                                {
+                                    <span class="text-danger fw-semibold">@policy.NextReviewDate</span>
+                                }
+                                else
+                                {
+                                    <span>@policy.NextReviewDate</span>
+                                }
+                            </td>
+                            <td>
+                                <div>@policy.Owner</div>
+                                <div class="text-muted small">@policy.Department</div>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" asp-page="/MasterDocuments/Details" asp-route-id="@policy.DocumentId">Open</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

@@ -1,0 +1,71 @@
+@page
+@model StaffSense.Web.Pages.Admin.DocumentTemplatesModel
+@using StaffSense.Web.Models.MasterDocuments
+@{
+    ViewData["Title"] = "Admin Panel - Templates";
+    ViewData["AdminTab"] = "Templates";
+}
+
+<partial name="_Tabs" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Controlled Document Templates</h1>
+        <p class="text-muted mb-0">Reusable shells for SOPs, work instructions, and policies. Locked templates enforce numbering, approvals, and formatting.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-page="/MasterDocuments/Ingest"><i class="bi bi-cloud-upload me-1"></i>Upload New Template</a>
+        <a class="btn btn-outline-secondary" asp-page="/MasterDocuments/Templates">View in Warehouse</a>
+    </div>
+</div>
+
+@if (!Model.Templates.Any())
+{
+    <div class="alert alert-info">No template metadata available.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var template in Model.Templates)
+        {
+            <div class="col-lg-4 col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between small text-muted mb-2">
+                            <span>@template.DocumentType</span>
+                            <span>@template.LifecycleStage</span>
+                        </div>
+                        <h2 class="h5 mb-1">@template.Name</h2>
+                        <p class="text-muted">Keyed as <strong>@template.TemplateKey</strong>. Version @template.VersionLabel.</p>
+                        <div class="small text-muted mb-3">
+                            @if (template.Tags.Any())
+                            {
+                                <div class="mb-1">Tags:</div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var tag in template.Tags)
+                                    {
+                                        <span class="badge text-bg-secondary">@tag</span>
+                                    }
+                                </div>
+                            }
+                            <div class="mt-2">Size: @string.Format("{0:N0}", template.FileSizeBytes / 1024) KB &middot; Updated @template.UpdatedAtUtc.ToLocalTime().ToString("d")</div>
+                            <div class="mt-1">Storage: @template.StorageProvider</div>
+                        </div>
+                        <div class="mt-auto d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-primary" href="/api/master-documents/templates/@template.TemplateId/download">Download</a>
+                            <button class="btn btn-sm btn-outline-secondary" disabled>Clone Draft</button>
+                            @if (template.RequiresApproval)
+                            {
+                                <span class="badge text-bg-warning text-dark align-self-center">Approval required</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+
+
+

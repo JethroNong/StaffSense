@@ -1,0 +1,163 @@
+﻿@model StaffSense.Web.Pages.Settings.IndexModel
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Identity</h2>
+                <p class="text-muted small">Core registry information that appears on invoices, contracts, and compliance exports.</p>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Company name</dt>
+                    <dd class="col-sm-7 fw-semibold">@Model.Company.CompanyName</dd>
+                    <dt class="col-sm-5">Legal name</dt>
+                    <dd class="col-sm-7">@Model.Company.LegalName</dd>
+                    <dt class="col-sm-5">Industry</dt>
+                    <dd class="col-sm-7">@Model.Company.Industry</dd>
+                    <dt class="col-sm-5">Headquarters</dt>
+                    <dd class="col-sm-7">@Model.Company.Headquarters</dd>
+                    <dt class="col-sm-5">Founded</dt>
+                    <dd class="col-sm-7">@Model.Company.FoundedYear</dd>
+                    <dt class="col-sm-5">Employees</dt>
+                    <dd class="col-sm-7">@Model.Company.Employees</dd>
+                    <dt class="col-sm-5">Registration #</dt>
+                    <dd class="col-sm-7">@Model.Company.RegistrationNumber</dd>
+                    <dt class="col-sm-5">Tax number</dt>
+                    <dd class="col-sm-7">@Model.Company.TaxNumber</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Contact channels</h2>
+                <p class="text-muted small">Update these details to keep customer messaging, billing, and support escalations aligned.</p>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Website</label>
+                    <input class="form-control" value="@Model.Company.Website" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Main contact email</label>
+                    <input class="form-control" value="@Model.Company.PrimaryContactEmail" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Support email</label>
+                    <input class="form-control" value="@Model.Company.SupportEmail" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Billing email</label>
+                    <input class="form-control" value="@Model.Company.BillingEmail" readonly />
+                </div>
+                <div class="mb-0">
+                    <label class="form-label text-muted">Primary phone</label>
+                    <input class="form-control" value="@Model.Company.PhoneNumber" readonly />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Purpose & Values</h2>
+                <p class="text-muted small">Communicate why the organisation exists and how teams make decisions.</p>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Mission statement</label>
+                    <textarea class="form-control" rows="3" readonly>@Model.Company.MissionStatement</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Vision</label>
+                    <textarea class="form-control" rows="2" readonly>@Model.Company.VisionStatement</textarea>
+                </div>
+                <div>
+                    <label class="form-label text-muted">Core values</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var value in Model.Company.CoreValues)
+                        {
+                            <span class="badge rounded-pill text-bg-light">@value</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">Brand palette</h2>
+                <p class="text-muted small">Keep visual identity consistent across generated reports and email templates.</p>
+                <div class="d-flex gap-3 align-items-center">
+                    <div class="brand-swatch" style="background-color: @Model.Company.BrandPrimaryColor" title="Primary colour"></div>
+                    <div class="brand-swatch" style="background-color: @Model.Company.BrandSecondaryColor" title="Secondary colour"></div>
+                    <div class="brand-swatch" style="background-color: @Model.Company.BrandAccentColor" title="Accent colour"></div>
+                </div>
+                <dl class="row small mt-3 mb-0 text-muted">
+                    <dt class="col-sm-4">Primary</dt>
+                    <dd class="col-sm-8">@Model.Company.BrandPrimaryColor</dd>
+                    <dt class="col-sm-4">Secondary</dt>
+                    <dd class="col-sm-8">@Model.Company.BrandSecondaryColor</dd>
+                    <dt class="col-sm-4">Accent</dt>
+                    <dd class="col-sm-8">@Model.Company.BrandAccentColor</dd>
+                </dl>
+                <div class="mt-3">
+                    <label class="form-label text-muted">Operating regions</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var region in Model.Company.OperatingRegions)
+                        {
+                            <span class="badge text-bg-secondary">@region</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Office locations</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Location</th>
+                                <th scope="col">Address</th>
+                                <th scope="col">Phone</th>
+                                <th scope="col">Timezone</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var office in Model.Company.OfficeLocations)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@office.Name</td>
+                                    <td>@office.Address</td>
+                                    <td>@office.Phone</td>
+                                    <td><span class="badge text-bg-light">@office.Timezone</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Key contacts</h2>
+                <div class="row g-4">
+                    @foreach (var contact in Model.Company.KeyContacts)
+                    {
+                        <div class="col-md-4">
+                            <div class="border rounded-3 p-3 h-100">
+                                <h3 class="h6 mb-1">@contact.Name</h3>
+                                <p class="text-muted small mb-3">@contact.Role</p>
+                                <p class="mb-1"><i class="bi bi-envelope me-2"></i>@contact.Email</p>
+                                <p class="mb-0 text-muted"><i class="bi bi-telephone me-2"></i>@contact.Phone</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
