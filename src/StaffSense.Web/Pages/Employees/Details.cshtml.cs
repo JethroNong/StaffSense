@@ -60,8 +60,8 @@ public class DetailsModel : PageModel
 
         var employee = _dbContext.Employees
             .AsNoTracking()
-            .Include(e => e.JobRole)!
-                .ThenInclude(r => r.Requirements)
+            .Include(e => e.JobRole)
+                .ThenInclude(r => r!.Requirements)
             .Include(e => e.Compliance)
             .Include(e => e.LeaveBalances)
             .Where(e => e.TenantId == DefaultTenantId)
@@ -145,7 +145,8 @@ public class DetailsModel : PageModel
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var leadDate = today.AddDays(_expiryLeadDays);
-        var lookup = employee.Compliance.ToDictionary(c => c.Document, StringComparer.OrdinalIgnoreCase);
+        var complianceRecords = employee.Compliance ?? Array.Empty<Data.Entities.ComplianceSnapshotEntity>();
+        var lookup = complianceRecords.ToDictionary(c => c.Document, StringComparer.OrdinalIgnoreCase);
         var results = new List<JobRoleRequirementStatus>(role.Requirements.Count);
 
         foreach (var requirement in role.Requirements.OrderBy(r => r.Importance).ThenBy(r => r.Document))

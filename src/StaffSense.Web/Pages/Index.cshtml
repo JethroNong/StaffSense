@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model StaffSense.Web.Pages.IndexModel
 @using StaffSense.Web.Models
 @using System.Linq
@@ -53,14 +53,14 @@
                                     <div class="h4 mb-0">@autoCurrent.ToString("0.#")<span class="fs-6">%</span></div>
                                     <div class="text-muted small">@FormatDeltaLocal(autoDelta)</div>
                                     @if (autoSpark is not null)
-                                    {
+                                     {
                                         <div class="mt-2">
                                             <div style="height:60px">
                                                 <canvas id="@autoSpark.ElementId"></canvas>
                                             </div>
                                             <div class="text-muted small">@autoSpark.Legend</div>
                                         </div>
-                                    }
+                                     }
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -69,14 +69,14 @@
                                     <div class="h4 mb-0 @(escalationCurrent > 0 ? "text-warning" : string.Empty)">@escalationCurrent.ToString("0.#")</div>
                                     <div class="text-muted small">@FormatDeltaLocal(escalationDelta, "req")</div>
                                     @if (escalationSpark is not null)
-                                    {
+                                     {
                                         <div class="mt-2">
                                             <div style="height:60px">
                                                 <canvas id="@escalationSpark.ElementId"></canvas>
                                             </div>
                                             <div class="text-muted small">@escalationSpark.Legend</div>
                                         </div>
-                                    }
+                                     }
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -89,47 +89,47 @@
                         </div>
                         <div class="row mt-4 g-3">
                             @if (isManager && managerPending.Any())
-                            {
+                             {
                                 <div class="col-md-6">
                                     <div class="bg-white border rounded-3 p-3 h-100">
                                         <div class="fw-semibold">Next escalations</div>
                                         <ul class="list-unstyled small text-muted mb-0">
                                             @foreach (var item in managerPending.Take(3))
-                                            {
+                                             {
                                                 <li>@item.EmployeeName - @item.LeaveType (@item.StartDate:dd MMM - @item.EndDate:dd MMM)</li>
-                                            }
+                                             }
                                         </ul>
                                     </div>
                                 </div>
-                            }
+                             }
                             @if (isEmployee && employeeComplianceGaps.Any())
-                            {
+                             {
                                 <div class="col-md-6">
                                     <div class="bg-white border rounded-3 p-3 h-100">
                                         <div class="fw-semibold">Compliance follow-ups</div>
                                         <ul class="list-unstyled small text-muted mb-0">
                                             @foreach (var gap in employeeComplianceGaps.Take(3))
-                                            {
+                                             {
                                                 <li>@gap.Document - @(gap.ExpiryDate is DateOnly d ? $"exp. {d:dd MMM}" : "pending evidence")</li>
-                                            }
+                                             }
                                         </ul>
                                     </div>
                                 </div>
-                            }
+                             }
                             @if (isEmployee && employeeUpcoming.Any())
-                            {
+                             {
                                 <div class="col-md-6">
                                     <div class="bg-white border rounded-3 p-3 h-100">
                                         <div class="fw-semibold">Upcoming approved leave</div>
                                         <ul class="list-unstyled small text-muted mb-0">
                                             @foreach (var request in employeeUpcoming)
-                                            {
+                                             {
                                                 <li>@request.StartDate:dd MMM - @request.EndDate:dd MMM - @request.RequestedDays.ToString("0.#") day(s) (@request.Status)</li>
-                                            }
+                                             }
                                         </ul>
                                     </div>
                                 </div>
-                            }
+                             }
                         </div>
                     </div>
                 </div>
@@ -195,7 +195,7 @@
 
                         <ul class="list-group list-group-flush">
                             @foreach (var item in priorities)
-                            {
+                             {
                                 <li class="list-group-item px-0">
                                     <div class="d-flex justify-content-between align-items-start gap-3">
                                         <div>
@@ -204,12 +204,12 @@
                                             <div class="text-muted small">@item.Detail</div>
                                         </div>
                                         @if (!string.IsNullOrWhiteSpace(item.Link))
-                                        {
+                                         {
                                             <a class="small fw-semibold" href="@item.Link">Open</a>
-                                        }
+                                         }
                                     </div>
                                 </li>
-                            }
+                             }
                         </ul>
                     </div>
                 </div>
@@ -225,11 +225,11 @@
                             <div class="col-md-3">
                                 <label class="form-label text-muted small" for="integrationChannel">Channel</label>
                                 <select id="integrationChannel" name="IntegrationChannel" class="form-select form-select-sm">
-                                    <option value="">All channels</option>
+                                    <option value="" selected="@(string.IsNullOrEmpty(Model.IntegrationChannel) ? "selected" : null)">All channels</option>
                                     @foreach (var channel in Model.AvailableIntegrationChannels)
-                                    {
+                                     {
                                         <option value="@channel" selected="@(string.Equals(Model.IntegrationChannel, channel, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@channel</option>
-                                    }
+                                     }
                                 </select>
                             </div>
                             <div class="col-md-3">
@@ -257,15 +257,23 @@
                                 <button type="submit" class="btn btn-sm btn-outline-primary">Apply</button>
                             </div>
                         </form>
+                          @if (!string.IsNullOrEmpty(Model.IntegrationFilterMessage))
+                          {
+                             <div class="alert alert-warning small mb-3" role="status">@Model.IntegrationFilterMessage</div>
+                          }
                         @if (!Model.IntegrationEvents.Any())
                         {
-                            <p class="text-muted mb-0">No recent integration events. Trigger a sample alert using the controls below.</p>
+                            <p class="text-muted mb-0">
+                                @(Model.HasActiveIntegrationFilters
+                                    ? "No events match your filters. Try broadening the lookback or clearing filters."
+                                    : "No recent integration events. Trigger a sample alert using the controls below.")
+                            </p>
                         }
                         else
                         {
                             <div class="list-group list-group-flush">
                                 @foreach (var evt in Model.IntegrationEvents)
-                                {
+                                 {
                                     <div class="list-group-item px-0">
                                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-2">
                                             <div>
@@ -282,7 +290,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                }
+                                 }
                             </div>
                         }
                     </div>
@@ -323,30 +331,30 @@
                         </div>
                         <div class="card-body pt-3">
                         @if (!employeeComplianceGaps.Any())
-                            {
+                             {
                                 <p class="text-muted mb-0">All documents are current. Great work.</p>
-                            }
+                             }
                             else
-                            {
+                             {
                                 <ul class="list-group list-group-flush">
                                     @foreach (var gap in employeeComplianceGaps)
-                                    {
+                                     {
                                         <li class="list-group-item px-0 d-flex justify-content-between">
                                             <div>
                                                 <strong>@gap.Document</strong>
                                                 <div class="text-muted small">
                                                     @gap.Status
                                                     @if (gap.ExpiryDate is DateOnly expiry)
-                                                    {
+                                                     {
                                                         <span>- expires @expiry:dd MMM yyyy</span>
-                                                    }
+                                                     }
                                                 </div>
                                             </div>
                                             <span class="badge @(gap.Status == ComplianceStatus.Missing ? "text-bg-danger" : "text-bg-warning")">@gap.Status</span>
                                         </li>
-                                    }
+                                     }
                                 </ul>
-                            }
+                             }
                         </div>
                     </div>
                 </div>
@@ -358,14 +366,14 @@
                         </div>
                         <div class="card-body pt-3">
                         @if (!employeeUpcoming.Any())
-                            {
+                             {
                                 <p class="text-muted mb-0">No approved leave yet. Plan ahead to avoid overlap during busy periods.</p>
-                            }
+                             }
                             else
-                            {
+                             {
                                 <ul class="list-group list-group-flush">
                                     @foreach (var request in employeeUpcoming)
-                                    {
+                                     {
                                         <li class="list-group-item px-0 d-flex justify-content-between">
                                             <div>
                                                 <strong>@request.StartDate:dd MMM - @request.EndDate:dd MMM</strong>
@@ -373,9 +381,9 @@
                                             </div>
                                             <span class="badge text-bg-success">@request.Status</span>
                                         </li>
-                                    }
+                                     }
                                 </ul>
-                            }
+                             }
                         </div>
                     </div>
                 </div>
@@ -448,7 +456,7 @@
                         tooltip: {
                             callbacks: {
                                 label: context => series.label + ": " + context.formattedValue
-                            },
+                             },
                             displayColors: false
                         }
                     },

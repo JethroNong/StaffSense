@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using StaffSense.Web.Data;
 using StaffSense.Web.Data.Entities;
 using StaffSense.Web.Models;
+using StaffSense.Web.Data;
 
 #nullable disable
 
@@ -114,7 +114,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("EmployeeId", "Document")
                         .IsUnique();
 
-                    b.ToTable("ComplianceSnapshots");
+                    b.ToTable("ComplianceSnapshots", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.EmployeeEntity", b =>
@@ -248,7 +248,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("TenantId", "EmployeeId")
                         .IsUnique();
 
-                    b.ToTable("Employees");
+                    b.ToTable("Employees", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.FieldDefinitionEntity", b =>
@@ -320,7 +320,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("TenantId", "Module", "FieldKey")
                         .IsUnique();
 
-                    b.ToTable("FieldDefinitions");
+                    b.ToTable("FieldDefinitions", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.FieldOptionEntity", b =>
@@ -355,7 +355,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("FieldDefinitionId", "Value")
                         .IsUnique();
 
-                    b.ToTable("FieldOptions");
+                    b.ToTable("FieldOptions", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.IntegrationEventEntity", b =>
@@ -397,7 +397,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("Channel", "TimestampUtc");
 
-                    b.ToTable("IntegrationEvents");
+                    b.ToTable("IntegrationEvents", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.IntegrationStateEntity", b =>
@@ -413,7 +413,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("IntegrationState");
+                    b.ToTable("IntegrationState", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.JobRoleComplianceRequirementEntity", b =>
@@ -458,7 +458,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("JobRoleId", "Document")
                         .IsUnique();
 
-                    b.ToTable("JobRoleComplianceRequirements");
+                    b.ToTable("JobRoleComplianceRequirements", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.JobRoleEntity", b =>
@@ -514,7 +514,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("TenantId", "RoleId")
                         .IsUnique();
 
-                    b.ToTable("JobRoles");
+                    b.ToTable("JobRoles", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.LeaveBalanceEntity", b =>
@@ -555,7 +555,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("EmployeeId", "LeaveType")
                         .IsUnique();
 
-                    b.ToTable("LeaveBalances");
+                    b.ToTable("LeaveBalances", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.LeaveRequestAlertEntity", b =>
@@ -581,7 +581,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("LeaveRequestId");
 
-                    b.ToTable("LeaveRequestAlerts");
+                    b.ToTable("LeaveRequestAlerts", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.LeaveRequestAuditEntryEntity", b =>
@@ -617,7 +617,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("LeaveRequestId", "TimestampUtc");
 
-                    b.ToTable("LeaveRequestAuditTrail");
+                    b.ToTable("LeaveRequestAuditTrail", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.LeaveRequestEntity", b =>
@@ -708,7 +708,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("TenantId", "SubmittedAtUtc");
 
-                    b.ToTable("LeaveRequests");
+                    b.ToTable("LeaveRequests", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.LeaveRequestScenarioEntity", b =>
@@ -751,7 +751,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("LeaveRequestId");
 
-                    b.ToTable("LeaveRequestScenarios");
+                    b.ToTable("LeaveRequestScenarios", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentApprovalRecordEntity", b =>
@@ -800,7 +800,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("MasterDocumentVersionId", "Role");
 
-                    b.ToTable("MasterDocumentApprovalRecords");
+                    b.ToTable("MasterDocumentApprovalRecords", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentAuditEntryEntity", b =>
@@ -864,7 +864,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("MasterDocumentId", "TimestampUtc");
 
-                    b.ToTable("MasterDocumentAuditEntries");
+                    b.ToTable("MasterDocumentAuditEntries", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentAutomationRuleEntity", b =>
@@ -956,7 +956,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("TenantId", "RuleKey")
                         .IsUnique();
 
-                    b.ToTable("MasterDocumentAutomationRules");
+                    b.ToTable("MasterDocumentAutomationRules", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentBulkUpdateJobEntity", b =>
@@ -1004,7 +1004,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("TenantId", "RequestedAtUtc");
 
-                    b.ToTable("MasterDocumentBulkUpdateJobs");
+                    b.ToTable("MasterDocumentBulkUpdateJobs", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentConformanceReportEntity", b =>
@@ -1055,7 +1055,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasKey("MasterDocumentVersionId");
 
-                    b.ToTable("MasterDocumentConformanceReports");
+                    b.ToTable("MasterDocumentConformanceReports", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentDistributionLogEntity", b =>
@@ -1105,7 +1105,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("MasterDocumentVersionId", "RecipientReference", "DistributedAtUtc");
 
-                    b.ToTable("MasterDocumentDistributionLogs");
+                    b.ToTable("MasterDocumentDistributionLogs", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentEntity", b =>
@@ -1233,7 +1233,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("TenantId", "DocumentKey")
                         .IsUnique();
 
-                    b.ToTable("MasterDocuments");
+                    b.ToTable("MasterDocuments", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentFileEntity", b =>
@@ -1289,7 +1289,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("MasterDocumentVersionId", "StorageProvider");
 
-                    b.ToTable("MasterDocumentFiles");
+                    b.ToTable("MasterDocumentFiles", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentNotificationEntity", b =>
@@ -1340,7 +1340,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("NotificationType", "Status", "CreatedAtUtc");
 
-                    b.ToTable("MasterDocumentNotifications");
+                    b.ToTable("MasterDocumentNotifications", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentQualityChecklistEntity", b =>
@@ -1402,7 +1402,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("MasterDocumentVersionId", "Item");
 
-                    b.ToTable("MasterDocumentQualityChecklist");
+                    b.ToTable("MasterDocumentQualityChecklist", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentReferenceEntity", b =>
@@ -1465,7 +1465,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("MasterDocumentId", "SourceName")
                         .IsUnique();
 
-                    b.ToTable("MasterDocumentReferences");
+                    b.ToTable("MasterDocumentReferences", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentRelevanceLinkEntity", b =>
@@ -1516,7 +1516,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("MasterDocumentId", "LinkType", "TargetId");
 
-                    b.ToTable("MasterDocumentRelevanceLinks");
+                    b.ToTable("MasterDocumentRelevanceLinks", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentTaskEntity", b =>
@@ -1573,7 +1573,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("MasterDocumentVersionId", "Status");
 
-                    b.ToTable("MasterDocumentTasks");
+                    b.ToTable("MasterDocumentTasks", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentTemplateEntity", b =>
@@ -1683,7 +1683,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("TenantId", "TemplateKey")
                         .IsUnique();
 
-                    b.ToTable("MasterDocumentTemplates");
+                    b.ToTable("MasterDocumentTemplates", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentTrainingAssignmentEntity", b =>
@@ -1735,7 +1735,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("MasterDocumentVersionId", "CurriculumId", "AssignedRole");
 
-                    b.ToTable("MasterDocumentTrainingAssignments");
+                    b.ToTable("MasterDocumentTrainingAssignments", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.MasterDocumentVersionEntity", b =>
@@ -1869,7 +1869,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("MasterDocumentId", "VersionLabel")
                         .IsUnique();
 
-                    b.ToTable("MasterDocumentVersions");
+                    b.ToTable("MasterDocumentVersions", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.TeamCalendarEntryEntity", b =>
@@ -1906,7 +1906,7 @@ namespace StaffSense.Web.Data.Migrations
 
                     b.HasIndex("EmployeeId", "StartDate", "EndDate");
 
-                    b.ToTable("TeamCalendarEntries");
+                    b.ToTable("TeamCalendarEntries", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.UserAccountEntity", b =>
@@ -1966,7 +1966,7 @@ namespace StaffSense.Web.Data.Migrations
                     b.HasIndex("TenantId", "NormalizedEmail")
                         .IsUnique();
 
-                    b.ToTable("UserAccounts");
+                    b.ToTable("UserAccounts", (string)null);
                 });
 
             modelBuilder.Entity("StaffSense.Web.Data.Entities.ComplianceSnapshotEntity", b =>
@@ -2338,4 +2338,3 @@ namespace StaffSense.Web.Data.Migrations
         }
     }
 }
-

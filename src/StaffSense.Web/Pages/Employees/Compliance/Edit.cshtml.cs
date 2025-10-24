@@ -99,8 +99,8 @@ public class EditModel : PageModel
 
         var record = await _dbContext.ComplianceSnapshots
             .Include(c => c.Employee)
-                .ThenInclude(e => e.JobRole)!
-                    .ThenInclude(r => r.Requirements)
+                .ThenInclude(e => e.JobRole)
+                    .ThenInclude(r => r!.Requirements)
             .FirstOrDefaultAsync(c => c.Id == id && c.Employee.EmployeeId == employeeId && c.Employee.TenantId == DefaultTenantId, HttpContext.RequestAborted);
 
         if (record is null)
@@ -200,8 +200,8 @@ public class EditModel : PageModel
     {
         return await _dbContext.ComplianceSnapshots
             .Include(c => c.Employee)
-                .ThenInclude(e => e.JobRole)!
-                    .ThenInclude(r => r.Requirements)
+                .ThenInclude(e => e.JobRole)
+                    .ThenInclude(r => r!.Requirements)
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == id && c.Employee.EmployeeId == employeeId && c.Employee.TenantId == DefaultTenantId, cancellationToken);
     }

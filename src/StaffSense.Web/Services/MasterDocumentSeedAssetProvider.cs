@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using StaffSense.Web.Data.Entities;
 
@@ -54,7 +55,7 @@ public sealed class MasterDocumentSeedAssetProvider : IMasterDocumentSeedAssetPr
             return Task.FromResult<SeedAsset?>(null);
         }
 
-        var contentLines = new List<string>
+        var rawLines = new List<string?>
         {
             $"Doc number: {document.DocNumber}",
             $"Stage: {version.Stage} · Status: {version.Status}",
@@ -63,7 +64,15 @@ public sealed class MasterDocumentSeedAssetProvider : IMasterDocumentSeedAssetPr
             version.EffectiveDate.HasValue ? $"Effective: {version.EffectiveDate:yyyy-MM-dd}" : null,
             $"Generated {DateTime.UtcNow:yyyy-MM-dd} for demo use only"
         };
-        contentLines.RemoveAll(string.IsNullOrWhiteSpace);
+        var contentLines = rawLines
+            .Where(line => !string.IsNullOrWhiteSpace(line))
+            .Select(line => line!.Trim())
+            .ToList();
+
+        if (contentLines.Count == 0)
+        {
+            contentLines.Add("Seeded compliance document placeholder");
+        }
 
         if (string.Equals(file.MimeType, "application/pdf", StringComparison.OrdinalIgnoreCase))
         {
@@ -257,10 +266,11 @@ public sealed class MasterDocumentSeedAssetProvider : IMasterDocumentSeedAssetPr
     {
         var builder = new StringBuilder();
         builder.Append("BT /F1 18 Tf 72 730 Td ");
-        builder.Append('(').Append(lines[0]).Append(") Tj ");
-        for (var i = 1; i < lines.Count; i++)
+        var firstLine = lines.FirstOrDefault() ?? string.Empty;
+        builder.Append('(').Append(firstLine).Append(") Tj ");
+        foreach (var line in lines.Skip(1))
         {
-            builder.Append("0 -24 Td (").Append(lines[i]).Append(") Tj ");
+            builder.Append("0 -24 Td (").Append(line).Append(") Tj ");
         }
         builder.Append("ET");
         return builder.ToString();

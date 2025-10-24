@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -49,13 +50,18 @@ public class IndexModel : PageModel
     public bool? IntegrationSuccess { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public int? IntegrationLookbackHours { get; set; } = 24;
+    public int? IntegrationLookbackHours { get; set; }
 
     [BindProperty(SupportsGet = true)]
     public string? IntegrationActor { get; set; }
 
     public IReadOnlyList<string> AvailableIntegrationChannels { get; private set; }
         = Array.Empty<string>();
+    [TempData]
+    public string? IntegrationFilterMessage { get; set; }
+
+    public bool HasActiveIntegrationFilters { get; private set; }
+
 
     public DemoUser? CurrentUser { get; private set; }
         = null;
@@ -143,8 +149,9 @@ public class IndexModel : PageModel
             .AsNoTracking()
             .Select(e => e.Channel)
             .Where(channel => !string.IsNullOrWhiteSpace(channel))
-            .Distinct()
-            .OrderBy(channel => channel)
+            .AsEnumerable()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(channel => channel, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         if (channels.Count == 0)
@@ -152,47 +159,60 @@ public class IndexModel : PageModel
             channels.AddRange(new[] { "System", "HRIS", "Payroll", "Notifications" });
         }
 
-        var channelOptions = new List<string> { "All channels" };
-        channelOptions.AddRange(channels);
-        AvailableIntegrationChannels = channelOptions
+        AvailableIntegrationChannels = channels
             .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(channel => channel, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
+        var warnings = new List<string>();
         var requestedChannel = string.IsNullOrWhiteSpace(IntegrationChannel)
             ? null
             : IntegrationChannel.Trim();
 
-        if (requestedChannel is not null)
+        if (!string.IsNullOrEmpty(requestedChannel))
         {
             var match = AvailableIntegrationChannels.FirstOrDefault(option =>
                 string.Equals(option, requestedChannel, StringComparison.OrdinalIgnoreCase));
-            IntegrationChannel = match ?? "All channels";
+            if (match is null)
+            {
+                warnings.Add($"Channel '{requestedChannel}' is not available. Showing all channels.");
+            }
+            IntegrationChannel = match;
         }
         else
         {
-            IntegrationChannel = "All channels";
-        }
-
-        if (!IntegrationLookbackHours.HasValue)
-        {
-            IntegrationLookbackHours = 24;
+            IntegrationChannel = null;
         }
 
         var allowedLookbacks = new[] { 1, 24, 168 };
-        if (!allowedLookbacks.Contains(IntegrationLookbackHours.Value))
+        var requestedLookback = IntegrationLookbackHours;
+
+        if (requestedLookback.HasValue && !allowedLookbacks.Contains(requestedLookback.Value))
         {
+            warnings.Add($"Lookback '{requestedLookback.Value}' hours is unsupported. Reset to 24 hours.");
             IntegrationLookbackHours = 24;
+        }
+        else
+        {
+            IntegrationLookbackHours = requestedLookback ?? 24;
         }
 
         IntegrationActor = string.IsNullOrWhiteSpace(IntegrationActor)
             ? null
             : IntegrationActor.Trim();
+
+        HasActiveIntegrationFilters =
+            !string.IsNullOrEmpty(IntegrationChannel) ||
+            IntegrationSuccess.HasValue ||
+            (requestedLookback.HasValue && allowedLookbacks.Contains(requestedLookback.Value) && requestedLookback.Value != 24) ||
+            !string.IsNullOrEmpty(IntegrationActor);
+
+        IntegrationFilterMessage = warnings.Count > 0 ? string.Join(" ", warnings) : null;
     }
 
     private IntegrationEventQuery BuildIntegrationQuery()
     {
-        var channelFilter = string.IsNullOrWhiteSpace(IntegrationChannel) ||
-                             string.Equals(IntegrationChannel, "All channels", StringComparison.OrdinalIgnoreCase)
+        var channelFilter = string.IsNullOrWhiteSpace(IntegrationChannel)
             ? null
             : IntegrationChannel;
 
@@ -205,6 +225,7 @@ public class IndexModel : PageModel
             Success: IntegrationSuccess,
             Lookback: lookbackFilter,
             ActorRole: string.IsNullOrWhiteSpace(IntegrationActor) ? null : IntegrationActor);
+
     }
     private void LoadRoleScopedData()
     {

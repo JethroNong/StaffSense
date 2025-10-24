@@ -234,4 +234,4 @@ C:\Projects 2\staff-sense\src\StaffSense.Web\obj\Debug\net9.0\refint\StaffSense.
 C:\Projects 2\staff-sense\src\StaffSense.Web\obj\Debug\net9.0\StaffSense.Web.pdb
 C:\Projects 2\staff-sense\src\StaffSense.Web\obj\Debug\net9.0\StaffSense.Web.genruntimeconfig.cache
 C:\Projects 2\staff-sense\src\StaffSense.Web\obj\Debug\net9.0\ref\StaffSense.Web.dll
-C:\Projects 2\staff-sense\src\StaffSense.Web\obj\Debug\net9.0\staticwebassets.upToDateCheck.txt
+C:\Projects 2\staff-sense\src\StaffSense.Web\obj\Debug\net9.0\StaffSense.Web.sourcelink.json

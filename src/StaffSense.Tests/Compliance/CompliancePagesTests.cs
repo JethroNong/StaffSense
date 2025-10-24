@@ -1,4 +1,5 @@
-﻿using System.IO;
+using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -98,6 +99,55 @@ public class CompliancePagesTests
         Assert.Equal($"Removed '{oldDocument}' for {employee.EmployeeName}.", model.TempData["StatusMessage"]);
     }
 
+    [Fact]
+    public void DetailsModel_OnGet_NoComplianceRecords_ReturnsMissingStatus()
+    {
+        var options = new DbContextOptionsBuilder<StaffSenseDbContext>()
+            .UseInMemoryDatabase($"details-page-{Guid.NewGuid():N}")
+            .Options;
+
+        using var context = new StaffSenseDbContext(options);
+
+        var jobRole = new JobRoleEntity
+        {
+            TenantId = "demo",
+            RoleId = "ROLE-001",
+            Name = "Safety Officer",
+            Description = "Manages safety documentation"
+        };
+        jobRole.Requirements.Add(new JobRoleComplianceRequirementEntity
+        {
+            Document = "Safety Certificate",
+            Category = "Safety",
+            Importance = 1,
+            Notes = "Annual renewal"
+        });
+
+        var employee = new EmployeeEntity
+        {
+            TenantId = "demo",
+            EmployeeId = "EMP-200",
+            FirstName = "Jordan",
+            LastName = "Smith",
+            JobRole = jobRole,
+            Compliance = null!
+        };
+
+        context.JobRoles.Add(jobRole);
+        context.Employees.Add(employee);
+        context.SaveChanges();
+
+        var directoryService = new EmployeeDirectoryService(context);
+        var model = new StaffSense.Web.Pages.Employees.DetailsModel(context, new FakeUserContext(), directoryService, Options.Create(new ComplianceExpiryMonitorOptions { ExpiryLeadDays = 30 }));
+        ConfigurePage(model);
+
+        var result = model.OnGet(employee.EmployeeId);
+
+        Assert.IsType<PageResult>(result);
+        Assert.Equal(ComplianceStatus.Missing, model.ComplianceStatus);
+        Assert.Single(model.RoleRequirements);
+        Assert.False(model.HasComplianceRecords);
+    }
     private static StaffSenseDbContext CreateContext(bool withExistingFile, out EmployeeEntity employee, out ComplianceSnapshotEntity record)
     {
         var options = new DbContextOptionsBuilder<StaffSenseDbContext>()

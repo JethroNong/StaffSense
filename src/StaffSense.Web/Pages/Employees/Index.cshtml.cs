@@ -38,8 +38,8 @@ public class IndexModel : PageModel
 
         var employees = _dbContext.Employees
             .AsNoTracking()
-            .Include(e => e.JobRole)!
-                .ThenInclude(r => r.Requirements)
+            .Include(e => e.JobRole)
+                .ThenInclude(r => r!.Requirements)
             .Include(e => e.Compliance)
             .Include(e => e.LeaveBalances)
             .Where(e => e.TenantId == DefaultTenantId);
@@ -62,7 +62,7 @@ public class IndexModel : PageModel
     }
 
     public string GetJobTitle(EmployeeEntity employee)
-        => string.IsNullOrWhiteSpace(employee.JobTitle) ? "—" : employee.JobTitle;
+        => string.IsNullOrWhiteSpace(employee.JobTitle) ? "ï¿½" : employee.JobTitle;
 
     public string GetPrimaryRole(EmployeeEntity employee)
         => employee.JobRole?.Name ?? (string.IsNullOrWhiteSpace(employee.PrimaryRole) ? "Employee" : employee.PrimaryRole);
@@ -102,7 +102,7 @@ public class IndexModel : PageModel
         var balance = employee.LeaveBalances?.FirstOrDefault(b => b.LeaveType == LeaveType.Annual);
         if (balance is null)
         {
-            return "—";
+            return "ï¿½";
         }
 
         return $"{balance.Remaining:0.#} days";

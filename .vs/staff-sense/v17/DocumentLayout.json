@@ -71,7 +71,7 @@
               "RelativeDocumentMoniker": "src\\StaffSense.Web\\Pages\\Admin\\DocumentTemplates.cshtml",
               "ToolTip": "C:\\Projects 2\\staff-sense\\src\\StaffSense.Web\\Pages\\Admin\\DocumentTemplates.cshtml",
               "RelativeToolTip": "src\\StaffSense.Web\\Pages\\Admin\\DocumentTemplates.cshtml",
-              "ViewState": "AgIAABIAAAAAAAAAAAAAABcAAABHAAAAAAAAAA==",
+              "ViewState": "AgIAABIAAAAAAAAAAAAAACsAAAAkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2025-10-23T11:16:31.11Z",
               "EditorCaption": ""
@@ -86,8 +86,7 @@
               "RelativeToolTip": "src\\StaffSense.Web\\Services\\ComplianceNotificationDispatcher.cs",
               "ViewState": "AgIAAAYAAAAAAAAAAAAcwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-23T11:16:10.897Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-23T11:16:10.897Z"
             },
             {
               "$type": "Document",
@@ -99,8 +98,7 @@
               "RelativeToolTip": "src\\StaffSense.Web\\Services\\EmployeeDirectoryService.cs",
               "ViewState": "AgIAAMoAAAAAAAAAAAAiwNIAAABMAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-09-29T17:46:57.646Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-09-29T17:46:57.646Z"
             },
             {
               "$type": "Document",

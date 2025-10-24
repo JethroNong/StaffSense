@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -56,12 +56,12 @@ public sealed class MasterDocumentCatalogService : IMasterDocumentCatalogService
 
         var documents = await _dbContext.MasterDocuments
             .AsNoTracking()
-            .Include(d => d.CurrentVersion)!
-                .ThenInclude(v => v.QualityChecklist)
-            .Include(d => d.CurrentVersion)!
-                .ThenInclude(v => v.Tasks)
-            .Include(d => d.CurrentVersion)!
-                .ThenInclude(v => v.ConformanceReport)
+            .Include(d => d.CurrentVersion)
+                .ThenInclude(v => v!.QualityChecklist)
+            .Include(d => d.CurrentVersion)
+                .ThenInclude(v => v!.Tasks)
+            .Include(d => d.CurrentVersion)
+                .ThenInclude(v => v!.ConformanceReport)
             .Include(d => d.References)
             .Include(d => d.TrainingAssignments)
             .Where(d => d.TenantId == DefaultTenantId)
@@ -82,17 +82,17 @@ public sealed class MasterDocumentCatalogService : IMasterDocumentCatalogService
         var entity = await _dbContext.MasterDocuments
             .AsNoTracking()
             .Include(d => d.Versions)
-                .ThenInclude(v => v.QualityChecklist)
+                .ThenInclude(v => v!.QualityChecklist)
             .Include(d => d.Versions)
-                .ThenInclude(v => v.Tasks)
+                .ThenInclude(v => v!.Tasks)
             .Include(d => d.Versions)
-                .ThenInclude(v => v.Approvals)
+                .ThenInclude(v => v!.Approvals)
             .Include(d => d.Versions)
-                .ThenInclude(v => v.Files)
+                .ThenInclude(v => v!.Files)
             .Include(d => d.Versions)
-                .ThenInclude(v => v.RelevanceLinks)
+                .ThenInclude(v => v!.RelevanceLinks)
             .Include(d => d.Versions)
-                .ThenInclude(v => v.ConformanceReport)
+                .ThenInclude(v => v!.ConformanceReport)
             .Include(d => d.References)
             .Include(d => d.RelevanceLinks)
             .Include(d => d.DistributionLogs)
@@ -194,7 +194,7 @@ public sealed class MasterDocumentCatalogService : IMasterDocumentCatalogService
 
         var storedFile = await _storage.SaveAsync(request.DocumentKey, file, cancellationToken);
         var now = DateTime.UtcNow;
-        var versionLabel = string.IsNullOrWhiteSpace(request.InitialVersionLabel) ? "v1.0" : request.InitialVersionLabel!;
+        var versionLabel = request.InitialVersionLabel?.Trim() ?? "v1.0";
         var status = ResolveStatus(request.InitialStage);
 
         var document = new MasterDocumentEntity
@@ -277,7 +277,7 @@ public sealed class MasterDocumentCatalogService : IMasterDocumentCatalogService
                     Description = $"Complete checklist item: {checklist.Item}",
                     Category = checklist.Category,
                     Severity = checklist.Severity.ToString(),
-                    AssignedRole = string.IsNullOrWhiteSpace(checklist.RequiredRole) ? "Owner" : checklist.RequiredRole!,
+                    AssignedRole = string.IsNullOrWhiteSpace(checklist.RequiredRole) ? "Owner" : checklist.RequiredRole ?? "Owner",
                     Status = MasterDocumentTaskStatus.Open.ToString()
                 });
             }
@@ -418,12 +418,12 @@ public sealed class MasterDocumentCatalogService : IMasterDocumentCatalogService
 
         var documents = await _dbContext.MasterDocuments
             .AsNoTracking()
-            .Include(d => d.CurrentVersion)!
-                .ThenInclude(v => v.Tasks)
-            .Include(d => d.CurrentVersion)!
-                .ThenInclude(v => v.Approvals)
-            .Include(d => d.CurrentVersion)!
-                .ThenInclude(v => v.ConformanceReport)
+            .Include(d => d.CurrentVersion)
+                .ThenInclude(v => v!.Tasks)
+            .Include(d => d.CurrentVersion)
+                .ThenInclude(v => v!.Approvals)
+            .Include(d => d.CurrentVersion)
+                .ThenInclude(v => v!.ConformanceReport)
             .Include(d => d.References)
             .Include(d => d.TrainingAssignments)
             .Where(d => d.TenantId == DefaultTenantId)
@@ -523,7 +523,7 @@ public sealed class MasterDocumentCatalogService : IMasterDocumentCatalogService
                 return null;
             })
             .Where(value => value.HasValue)
-            .Select(value => value!.Value)
+            .Select(value => value.GetValueOrDefault())
             .ToList();
 
         var averageCycleTimeDays = cycleDurations.Count > 0 ? Math.Round(cycleDurations.Average(), 1) : 0m;
@@ -818,7 +818,7 @@ public sealed class MasterDocumentCatalogService : IMasterDocumentCatalogService
         var conformanceScores = documents
             .Select(d => d.CurrentVersion?.ConformanceReport?.Score)
             .Where(v => v.HasValue)
-            .Select(v => v!.Value)
+            .Select(v => v.GetValueOrDefault())
             .ToArray();
         var averageConformance = conformanceScores.Length == 0 ? 0 : Math.Round(conformanceScores.Average(), 1);
         var externalAlerts = summaries.Sum(s => s.ExternalReferenceAlerts);

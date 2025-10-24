@@ -50,13 +50,15 @@ public class StaffSenseDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+
+        var snapshot = new StaffSenseDbContextModelSnapshot();
+
+
+        var buildModel = typeof(ModelSnapshot).GetMethod("BuildModel", BindingFlags.Instance | BindingFlags.NonPublic);
+        buildModel?.Invoke(snapshot, new object[] { modelBuilder });
         modelBuilder.Entity<ComplianceSnapshotEntity>()
             .Property(e => e.Status)
             .HasConversion<int>();
-
-        var snapshot = new StaffSenseDbContextModelSnapshot();
-        var buildModel = typeof(ModelSnapshot).GetMethod("BuildModel", BindingFlags.Instance | BindingFlags.NonPublic);
-        buildModel?.Invoke(snapshot, new object[] { modelBuilder });
 
         modelBuilder.Entity<EmployeeEntity>()
             .Property(e => e.EmploymentType)

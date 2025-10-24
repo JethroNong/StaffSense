@@ -163,3 +163,4 @@ C:\Projects 2\staff-sense\src\StaffSense.Tests\obj\Debug\net9.0\refint\StaffSens
 C:\Projects 2\staff-sense\src\StaffSense.Tests\obj\Debug\net9.0\StaffSense.Tests.pdb
 C:\Projects 2\staff-sense\src\StaffSense.Tests\obj\Debug\net9.0\StaffSense.Tests.genruntimeconfig.cache
 C:\Projects 2\staff-sense\src\StaffSense.Tests\obj\Debug\net9.0\ref\StaffSense.Tests.dll
+C:\Projects 2\staff-sense\src\StaffSense.Tests\obj\Debug\net9.0\StaffSense.Tests.sourcelink.json

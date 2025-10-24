@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using StaffSense.Web.Data;
 using StaffSense.Web.Data.Entities;
 using StaffSense.Web.Models;
@@ -42,7 +42,7 @@ public sealed class EmployeeDirectoryService : IEmployeeDirectoryService
     public Task<EmployeeEntity?> GetByEmployeeIdAsync(string tenantId, string employeeId, CancellationToken cancellationToken = default)
         => _dbContext.Employees
             .Include(e => e.JobRole)
-                .ThenInclude(r => r.Requirements)
+                .ThenInclude(r => r!.Requirements)
             .Include(e => e.Compliance)
             .Include(e => e.LeaveBalances)
             .FirstOrDefaultAsync(e => e.TenantId == tenantId && e.EmployeeId == employeeId, cancellationToken);
